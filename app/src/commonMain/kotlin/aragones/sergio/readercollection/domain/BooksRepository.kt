@@ -5,6 +5,7 @@
 
 package aragones.sergio.readercollection.domain
 
+import aragones.sergio.readercollection.data.remote.model.OpenLibraryDoc
 import aragones.sergio.readercollection.domain.model.Book
 import kotlinx.coroutines.flow.Flow
 
@@ -30,4 +31,5 @@ interface BooksRepository {
     fun fetchRemoteConfigValues(language: String)
     suspend fun getBooksFrom(uuid: String): Result<List<Book>>
     suspend fun getFriendBook(friendId: String, bookId: String): Result<Book>
+    suspend fun searchImagesFor(title: String): Result<List<OpenLibraryDoc>>
 }

@@ -7,6 +7,7 @@ package aragones.sergio.readercollection.data.remote.di
 
 import aragones.sergio.readercollection.data.di.dataModule
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
+import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
 import aragones.sergio.readercollection.data.remote.UserRemoteDataSource
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
@@ -47,6 +48,23 @@ val networkModule = module {
             }
         }
     }
+    single<HttpClient>(named("imageClient")) {
+        val httpClientEngine = get<HttpClientEngine>()
+        HttpClient(httpClientEngine) {
+            install(ContentNegotiation) {
+                json(
+                    json = get(),
+                    contentType = ContentType.Any,
+                )
+            }
+        }
+    }
     factoryOf(::BooksRemoteDataSource)
     factoryOf(::UserRemoteDataSource)
+    factoryOf(::ImageSearchRemoteDataSource)
+    factory<ImageSearchRemoteDataSource> {
+        ImageSearchRemoteDataSource(
+            client = get(named("imageClient")),
+        )
+    }
 }

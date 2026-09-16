@@ -12,6 +12,7 @@ import app.cash.turbine.test
 import aragones.sergio.readercollection.data.BooksRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
+import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
 import aragones.sergio.readercollection.data.remote.model.GoogleBookListResponse
 import aragones.sergio.readercollection.data.remote.model.GoogleBookResponse
 import aragones.sergio.readercollection.data.remote.model.GoogleVolumeResponse
@@ -47,11 +48,13 @@ class SearchViewModelTest {
         every { retrieveRemoteConfigValues() } just Runs
     }
     private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
+    private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
 
     private val viewModel = SearchViewModel(
         BooksRepositoryImpl(
             booksLocalDataSource,
             booksRemoteDataSource,
+            imageSearchRemoteDataSource,
             mainDispatcherRule.testDispatcher,
         ),
     )
