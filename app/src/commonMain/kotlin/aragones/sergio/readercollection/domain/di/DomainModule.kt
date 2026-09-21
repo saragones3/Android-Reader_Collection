@@ -24,6 +24,7 @@ val domainModule = module {
         BooksRepositoryImpl(
             booksLocalDataSource = get(),
             booksRemoteDataSource = get(),
+            imageSearchRemoteDataSource = get(),
             ioDispatcher = get(named(DispatchersName.IO)),
         )
     }

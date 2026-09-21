@@ -9,6 +9,7 @@ import aragones.sergio.readercollection.domain.di.domainModule
 import aragones.sergio.readercollection.presentation.MainViewModel
 import aragones.sergio.readercollection.presentation.account.AccountViewModel
 import aragones.sergio.readercollection.presentation.bookdetail.BookDetailViewModel
+import aragones.sergio.readercollection.presentation.bookimageselection.BookImageSelectionViewModel
 import aragones.sergio.readercollection.presentation.booklist.BookListViewModel
 import aragones.sergio.readercollection.presentation.books.BooksViewModel
 import aragones.sergio.readercollection.presentation.friends.FriendsViewModel
@@ -27,6 +28,7 @@ val presentationModule = module {
     viewModelOf(::MainViewModel)
     viewModelOf(::AccountViewModel)
     viewModelOf(::BookDetailViewModel)
+    viewModelOf(::BookImageSelectionViewModel)
     viewModelOf(::BookListViewModel)
     viewModelOf(::BooksViewModel)
     viewModelOf(::FriendsViewModel)

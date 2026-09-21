@@ -7,7 +7,9 @@ package aragones.sergio.readercollection.data
 
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
+import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
 import aragones.sergio.readercollection.data.remote.model.BookResponse
+import aragones.sergio.readercollection.data.remote.model.OpenLibraryDoc
 import aragones.sergio.readercollection.domain.BooksRepository
 import aragones.sergio.readercollection.domain.model.Book
 import aragones.sergio.readercollection.domain.toDomain
@@ -24,6 +26,7 @@ import kotlinx.serialization.json.Json
 class BooksRepositoryImpl(
     private val booksLocalDataSource: BooksLocalDataSource,
     private val booksRemoteDataSource: BooksRemoteDataSource,
+    private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource,
     private val ioDispatcher: CoroutineDispatcher,
 ) : BooksRepository {
 
@@ -202,6 +205,20 @@ class BooksRepositoryImpl(
                 Result.failure(it)
             },
         )
+
+    override suspend fun searchImagesFor(title: String): Result<List<OpenLibraryDoc>> =
+        withContext(ioDispatcher) {
+            withTimeout(TIMEOUT) {
+                imageSearchRemoteDataSource.searchImages(title)
+            }.fold(
+                onSuccess = {
+                    Result.success(it)
+                },
+                onFailure = {
+                    Result.failure(it)
+                },
+            )
+        }
     //endregion
 }
 

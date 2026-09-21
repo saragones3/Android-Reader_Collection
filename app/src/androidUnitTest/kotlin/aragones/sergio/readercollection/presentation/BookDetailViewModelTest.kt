@@ -15,6 +15,7 @@ import aragones.sergio.readercollection.data.UserRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
 import aragones.sergio.readercollection.data.local.UserLocalDataSource
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
+import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
 import aragones.sergio.readercollection.data.remote.UserRemoteDataSource
 import aragones.sergio.readercollection.data.remote.model.GoogleBookResponse
 import aragones.sergio.readercollection.data.remote.model.GoogleVolumeResponse
@@ -46,7 +47,6 @@ import reader_collection.app.generated.resources.Res
 import reader_collection.app.generated.resources.book_remove_confirmation
 import reader_collection.app.generated.resources.book_removed
 import reader_collection.app.generated.resources.book_saved
-import reader_collection.app.generated.resources.enter_valid_url
 import reader_collection.app.generated.resources.error_database
 import reader_collection.app.generated.resources.error_no_book
 
@@ -66,6 +66,7 @@ class BookDetailViewModelTest {
         every { getAllBooks() } returns booksFlow
     }
     private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
+    private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
     private val userLocalDataSource: UserLocalDataSource = mockk {
         every { language } returns "en"
     }
@@ -75,6 +76,7 @@ class BookDetailViewModelTest {
         BooksRepositoryImpl(
             booksLocalDataSource,
             booksRemoteDataSource,
+            imageSearchRemoteDataSource,
             mainDispatcherRule.testDispatcher,
         ),
         UserRepositoryImpl(
@@ -97,6 +99,7 @@ class BookDetailViewModelTest {
                 BooksRepositoryImpl(
                     booksLocalDataSource,
                     booksRemoteDataSource,
+                    imageSearchRemoteDataSource,
                     mainDispatcherRule.testDispatcher,
                 ),
                 UserRepositoryImpl(
@@ -147,6 +150,7 @@ class BookDetailViewModelTest {
             BooksRepositoryImpl(
                 booksLocalDataSource,
                 booksRemoteDataSource,
+                imageSearchRemoteDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
             UserRepositoryImpl(
@@ -872,30 +876,6 @@ class BookDetailViewModelTest {
     }
 
     @Test
-    fun `GIVEN no dialog shown WHEN showImageDialog THEN dialog is shown`() = runTest {
-        viewModel.imageDialogMessageId.test {
-            assertEquals(null, awaitItem())
-
-            viewModel.showImageDialog(Res.string.enter_valid_url)
-
-            assertEquals(Res.string.enter_valid_url, awaitItem())
-        }
-    }
-
-    @Test
-    fun `GIVEN same dialog message shown WHEN showImageDialog THEN do nothing`() = runTest {
-        viewModel.imageDialogMessageId.test {
-            assertEquals(null, awaitItem())
-            viewModel.showImageDialog(Res.string.enter_valid_url)
-            assertEquals(Res.string.enter_valid_url, awaitItem())
-
-            viewModel.showImageDialog(Res.string.enter_valid_url)
-
-            expectNoEvents()
-        }
-    }
-
-    @Test
     fun `GIVEN dialog shown WHEN closeDialogs THEN dialog is reset`() = runTest {
         viewModel.confirmationDialogMessageId.test {
             val confirmationDialogMessage = this
@@ -918,18 +898,10 @@ class BookDetailViewModelTest {
                     infoDialogMessage.awaitItem(),
                 )
 
-                viewModel.imageDialogMessageId.test {
-                    val imageDialogMessage = this
-                    assertEquals(null, awaitItem())
-                    viewModel.showImageDialog(Res.string.enter_valid_url)
-                    assertEquals(Res.string.enter_valid_url, awaitItem())
+                viewModel.closeDialogs()
 
-                    viewModel.closeDialogs()
-
-                    assertEquals(null, confirmationDialogMessage.awaitItem())
-                    assertEquals(null, infoDialogMessage.awaitItem())
-                    assertEquals(null, imageDialogMessage.awaitItem())
-                }
+                assertEquals(null, confirmationDialogMessage.awaitItem())
+                assertEquals(null, infoDialogMessage.awaitItem())
             }
         }
     }
@@ -942,13 +914,9 @@ class BookDetailViewModelTest {
             viewModel.infoDialogMessageId.test {
                 assertEquals(null, awaitItem())
 
-                viewModel.imageDialogMessageId.test {
-                    assertEquals(null, awaitItem())
+                viewModel.closeDialogs()
 
-                    viewModel.closeDialogs()
-
-                    expectNoEvents()
-                }
+                expectNoEvents()
             }
         }
     }

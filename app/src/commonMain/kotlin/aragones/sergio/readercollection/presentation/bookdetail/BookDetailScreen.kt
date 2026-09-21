@@ -33,8 +33,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,6 +74,7 @@ import aragones.sergio.readercollection.presentation.components.DropdownValues
 import aragones.sergio.readercollection.presentation.components.ImageWithLoading
 import aragones.sergio.readercollection.presentation.components.MainActionButton
 import aragones.sergio.readercollection.presentation.components.MultilineCustomOutlinedTextField
+import aragones.sergio.readercollection.presentation.components.SecondaryButton
 import aragones.sergio.readercollection.presentation.components.StarRatingBar
 import aragones.sergio.readercollection.presentation.components.TopAppBarIcon
 import aragones.sergio.readercollection.presentation.components.withDescription
@@ -99,13 +98,13 @@ import reader_collection.app.generated.resources.add_book
 import reader_collection.app.generated.resources.add_genre
 import reader_collection.app.generated.resources.add_isbn
 import reader_collection.app.generated.resources.add_pages
-import reader_collection.app.generated.resources.add_photo
 import reader_collection.app.generated.resources.add_publisher
 import reader_collection.app.generated.resources.add_summary
 import reader_collection.app.generated.resources.add_synopsis
 import reader_collection.app.generated.resources.add_title
 import reader_collection.app.generated.resources.by_author
 import reader_collection.app.generated.resources.cancel_changes
+import reader_collection.app.generated.resources.change_cover
 import reader_collection.app.generated.resources.clear_text
 import reader_collection.app.generated.resources.delete
 import reader_collection.app.generated.resources.edit_book
@@ -137,7 +136,7 @@ fun BookDetailScreen(
     onCancel: () -> Unit,
     onSave: (Book) -> Unit,
     onChangeData: (Book) -> Unit,
-    onSetImage: () -> Unit,
+    onGoToImageSelection: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -195,7 +194,9 @@ fun BookDetailScreen(
                         imageUrl = state.book.thumbnail ?: state.book.image,
                         title = state.book.title,
                         state = state,
-                        onSetImage = onSetImage,
+                        onSetImage = {
+                            onGoToImageSelection(state.book.title.orEmpty())
+                        },
                         onImageVisibilityChange = { isImageVisible = it },
                     )
                     Column(
@@ -267,20 +268,14 @@ private fun ImageHeader(
             imagePadding = 48.dp,
         )
         if (state.isEditable) {
-            FloatingActionButton(
+            SecondaryButton(
+                text = stringResource(Res.string.change_cover),
                 onClick = onSetImage,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(vertical = 8.dp),
-                contentColor = MaterialTheme.colorScheme.secondary,
-                containerColor = MaterialTheme.colorScheme.primary,
-            ) {
-                Icon(
-                    painter = rememberVectorPainter(Icons.Default.AddAPhoto),
-                    contentDescription = stringResource(Res.string.add_photo),
-                    tint = MaterialTheme.colorScheme.secondary,
-                )
-            }
+                startPainter = rememberVectorPainter(Icons.Default.AddAPhoto).withDescription(null),
+            )
         }
     }
 }
@@ -815,7 +810,7 @@ fun BookDetailScreenPreview(
                 onCancel = {},
                 onSave = {},
                 onChangeData = {},
-                onSetImage = {},
+                onGoToImageSelection = {},
                 modifier = Modifier.background(MaterialTheme.colorScheme.background),
             )
         }
