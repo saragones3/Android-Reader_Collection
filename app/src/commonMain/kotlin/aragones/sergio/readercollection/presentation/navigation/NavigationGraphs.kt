@@ -13,6 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import aragones.sergio.readercollection.presentation.account.AccountView
 import aragones.sergio.readercollection.presentation.bookdetail.BookDetailView
+import aragones.sergio.readercollection.presentation.bookimageselection.BookImageSelectionView
 import aragones.sergio.readercollection.presentation.booklist.BookListView
 import aragones.sergio.readercollection.presentation.books.BooksView
 import aragones.sergio.readercollection.presentation.friends.FriendsView
@@ -119,10 +120,37 @@ fun NavGraphBuilder.booksGraph(navController: NavHostController) {
         composable<Route.BookDetail>(
             enterTransition = { slideIntoContainer() },
             exitTransition = { slideOutOfContainer() },
-        ) {
+        ) { backStackEntry ->
             BookDetailView(
                 onBack = {
                     navController.navigateUp()
+                },
+                onGoToImageSelection = { bookTitle ->
+                    navController.navigate(Route.BookImageSelection(bookTitle))
+                },
+                imageUrlFlow = backStackEntry.savedStateHandle.getStateFlow<String?>(
+                    "image_url",
+                    null,
+                ),
+                onClearImageUrl = {
+                    backStackEntry.savedStateHandle.remove<String>("image_url")
+                },
+            )
+        }
+        composable<Route.BookImageSelection>(
+            enterTransition = { slideIntoContainer() },
+            exitTransition = { slideOutOfContainer() },
+        ) {
+            BookImageSelectionView(
+                onBack = {
+                    navController.navigateUp()
+                },
+                onSaveCover = { imageUrl ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        "image_url",
+                        imageUrl,
+                    )
+                    navController.popBackStack()
                 },
             )
         }
@@ -177,10 +205,37 @@ fun NavGraphBuilder.statisticsGraph(navController: NavHostController) {
         composable<Route.BookDetail>(
             enterTransition = { slideIntoContainer() },
             exitTransition = { slideOutOfContainer() },
-        ) {
+        ) { backStackEntry ->
             BookDetailView(
                 onBack = {
                     navController.navigateUp()
+                },
+                onGoToImageSelection = { bookTitle ->
+                    navController.navigate(Route.BookImageSelection(bookTitle))
+                },
+                imageUrlFlow = backStackEntry.savedStateHandle.getStateFlow<String?>(
+                    "image_url",
+                    null,
+                ),
+                onClearImageUrl = {
+                    backStackEntry.savedStateHandle.remove<String>("image_url")
+                },
+            )
+        }
+        composable<Route.BookImageSelection>(
+            enterTransition = { slideIntoContainer() },
+            exitTransition = { slideOutOfContainer() },
+        ) {
+            BookImageSelectionView(
+                onBack = {
+                    navController.navigateUp()
+                },
+                onSaveCover = { imageUrl ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        "image_url",
+                        imageUrl,
+                    )
+                    navController.popBackStack()
                 },
             )
         }
@@ -231,10 +286,37 @@ fun NavGraphBuilder.friendsGraph(navController: NavHostController) {
         composable<Route.BookDetail>(
             enterTransition = { slideIntoContainer() },
             exitTransition = { slideOutOfContainer() },
-        ) {
+        ) { backStackEntry ->
             BookDetailView(
                 onBack = {
                     navController.navigateUp()
+                },
+                onGoToImageSelection = { bookTitle ->
+                    navController.navigate(Route.BookImageSelection(bookTitle))
+                },
+                imageUrlFlow = backStackEntry.savedStateHandle.getStateFlow<String?>(
+                    "image_url",
+                    null,
+                ),
+                onClearImageUrl = {
+                    backStackEntry.savedStateHandle.remove<String>("image_url")
+                },
+            )
+        }
+        composable<Route.BookImageSelection>(
+            enterTransition = { slideIntoContainer() },
+            exitTransition = { slideOutOfContainer() },
+        ) {
+            BookImageSelectionView(
+                onBack = {
+                    navController.navigateUp()
+                },
+                onSaveCover = { imageUrl ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        "image_url",
+                        imageUrl,
+                    )
+                    navController.popBackStack()
                 },
             )
         }
