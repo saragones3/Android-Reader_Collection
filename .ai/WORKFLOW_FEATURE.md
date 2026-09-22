@@ -5,7 +5,7 @@ This workflow defines the standard process for implementing new features in the 
 ---
 
 ## 1. Input & Requirement Analysis
-Before writing any code, ensure you have all the necessary information.
+Before writing any code, ensure you have all the necessary information. If you need specifications for some aspect, ask it to the user.
 
 ### Inputs
 - **Screenshots/Mocks**: Visual reference for the UI.
@@ -18,6 +18,9 @@ Before writing any code, ensure you have all the necessary information.
 - [ ] Identify if new icons or strings are needed (check `app/src/commonMain/composeResources`).
 - [ ] Plan the navigation: Where does this feature live? (Check `presentation.navigation`).
 - [ ] Consider platform differences (Android, iOS, Web).
+
+### Tasks
+Create a task for every small aspect of the feature and create the file .ai/TASKS.md to place them. If file already exists, overwrite it. 
 
 ---
 
