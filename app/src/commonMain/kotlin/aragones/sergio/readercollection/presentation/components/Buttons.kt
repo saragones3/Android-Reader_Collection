@@ -247,6 +247,30 @@ fun MainTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modif
 }
 
 @Composable
+fun SecondaryTextButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    painter: AccessibilityPainter? = null,
+) {
+    TextButton(onClick = onClick, modifier = modifier.widthIn(max = 320.dp)) {
+        painter?.let {
+            Icon(
+                painter = it.painter,
+                contentDescription = it.contentDescription,
+            )
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
 fun MainIconButton(
     painter: AccessibilityPainter,
     onClick: () -> Unit,

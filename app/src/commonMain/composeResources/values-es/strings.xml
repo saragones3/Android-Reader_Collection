@@ -114,6 +114,15 @@
         <item>Portugués</item>
     </string-array>
 
+    //CHANGE COVER
+    <string name="change_cover">Cambiar Portada</string>
+    <string name="add_valid_url">Añade una URL válida</string>
+    <string name="paste">Pegar</string>
+    <string name="or_else">O bien</string>
+    <string name="search_and_select_cover">Busca y selecciona una portada</string>
+    <string name="available_covers">%1$d portadas disponibles</string>
+    <string name="save_cover">Guardar Portada</string>
+
     //SETTINGS
     <string name="title_settings">Configuración</string>
     <string name="settings_header_title">Ajustes y personalización</string>
@@ -218,7 +227,6 @@
     <string name="go_to_start">Ir al inicio de la lista</string>
     <string name="go_to_end">Ir al final de la lista</string>
     <string name="go_to_add_new_book">Ir a añadir libro</string>
-    <string name="add_photo">Añadir foto</string>
 
     //IMAGES
     <string name="not_reading_anything_yet">¿No estás leyendo nada aún?</string>

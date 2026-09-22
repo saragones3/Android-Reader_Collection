@@ -6,29 +6,33 @@
 package aragones.sergio.readercollection.presentation.bookdetail
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.text.input.KeyboardType
 import aragones.sergio.readercollection.presentation.components.ConfirmationAlertDialog
 import aragones.sergio.readercollection.presentation.components.InformationAlertDialog
 import aragones.sergio.readercollection.presentation.components.LaunchedEffectOnce
-import aragones.sergio.readercollection.presentation.components.TextFieldAlertDialog
 import aragones.sergio.readercollection.presentation.theme.ReaderCollectionApp
 import aragones.sergio.readercollection.presentation.theme.Tide
-import com.aragones.sergio.util.extensions.isNotBlank
+import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import reader_collection.app.generated.resources.Res
 import reader_collection.app.generated.resources.book_remove_confirmation
-import reader_collection.app.generated.resources.enter_valid_url
 
 @Composable
-fun BookDetailView(onBack: () -> Unit, viewModel: BookDetailViewModel = koinViewModel()) {
+fun BookDetailView(
+    onBack: () -> Unit,
+    onGoToImageSelection: (String) -> Unit,
+    imageUrlFlow: StateFlow<String?>,
+    onClearImageUrl: () -> Unit,
+    viewModel: BookDetailViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsState()
     val confirmationMessageId by viewModel.confirmationDialogMessageId.collectAsState()
     val infoDialogMessageId by viewModel.infoDialogMessageId.collectAsState()
-    val imageDialogMessageId by viewModel.imageDialogMessageId.collectAsState()
     val error by viewModel.bookDetailError.collectAsState()
+    val newImageUrl by imageUrlFlow.collectAsState()
 
     ReaderCollectionApp(statusBarColor = Tide) {
         BookDetailScreen(
@@ -51,9 +55,7 @@ fun BookDetailView(onBack: () -> Unit, viewModel: BookDetailViewModel = koinView
                 }
             },
             onChangeData = viewModel::changeData,
-            onSetImage = {
-                viewModel.showImageDialog(Res.string.enter_valid_url)
-            },
+            onGoToImageSelection = onGoToImageSelection,
         )
 
         ConfirmationAlertDialog(
@@ -84,21 +86,16 @@ fun BookDetailView(onBack: () -> Unit, viewModel: BookDetailViewModel = koinView
             viewModel.closeDialogs()
             if (error != null) onBack()
         }
-
-        TextFieldAlertDialog(
-            titleTextId = imageDialogMessageId,
-            type = KeyboardType.Uri,
-            onCancel = {
-                viewModel.closeDialogs()
-            },
-            onAccept = {
-                viewModel.closeDialogs()
-                if (it.isNotBlank()) viewModel.setBookImage(it)
-            },
-        )
     }
 
     LaunchedEffectOnce {
         viewModel.onCreate()
+    }
+
+    LaunchedEffect(newImageUrl) {
+        newImageUrl?.let {
+            viewModel.setBookImage(it)
+            onClearImageUrl()
+        }
     }
 }

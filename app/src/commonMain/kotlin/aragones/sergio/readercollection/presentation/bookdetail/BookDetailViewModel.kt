@@ -50,8 +50,6 @@ class BookDetailViewModel(
         field = MutableStateFlow<StringResource?>(null)
     val infoDialogMessageId: StateFlow<StringResource?>
         field = MutableStateFlow<StringResource?>(null)
-    val imageDialogMessageId: StateFlow<StringResource?>
-        field = MutableStateFlow<StringResource?>(null)
     private val pendingBooks: List<Book>
         get() = savedBooks.filter { it.isPending() }
     //endregion
@@ -162,14 +160,9 @@ class BookDetailViewModel(
         confirmationDialogMessageId.value = textId
     }
 
-    fun showImageDialog(textId: StringResource) {
-        imageDialogMessageId.value = textId
-    }
-
     fun closeDialogs() {
         confirmationDialogMessageId.value = null
         infoDialogMessageId.value = null
-        imageDialogMessageId.value = null
     }
     //endregion
 

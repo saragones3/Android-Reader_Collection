@@ -118,6 +118,16 @@
         <item>Portuguese</item>
     </string-array>
 
+    //CHANGE COVER
+    <string name="change_cover">Change Cover</string>
+    <string name="add_valid_url">Add a valid URL</string>
+    <string name="cover_url_placeholder" translatable="false">https://ejemplo.com/portada.jpg</string>
+    <string name="paste">Paste</string>
+    <string name="or_else">Or else</string>
+    <string name="search_and_select_cover">Search and select cover</string>
+    <string name="available_covers">%1$d available covers</string>
+    <string name="save_cover">Save Cover</string>
+
     //SETTINGS
     <string name="title_settings">Settings</string>
     <string name="settings_header_title">Settings &amp; Customization</string>
@@ -231,7 +241,6 @@
     <string name="go_to_start">Go to start of the list</string>
     <string name="go_to_end">Go to end of the list</string>
     <string name="go_to_add_new_book">Go to add book</string>
-    <string name="add_photo">Add photo</string>
 
     //IMAGES
     <string name="not_reading_anything_yet">Not reading anything yet?</string>
