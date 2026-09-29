@@ -6,8 +6,10 @@
 package aragones.sergio.readercollection.data
 
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
+import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
+import aragones.sergio.readercollection.data.remote.model.BackupResponse
 import aragones.sergio.readercollection.data.remote.model.BookResponse
 import aragones.sergio.readercollection.data.remote.model.OpenLibraryDoc
 import aragones.sergio.readercollection.domain.BooksRepository
@@ -22,13 +24,22 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 
 class BooksRepositoryImpl(
     private val booksLocalDataSource: BooksLocalDataSource,
     private val booksRemoteDataSource: BooksRemoteDataSource,
     private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource,
+    private val sagasLocalDataSource: SagasLocalDataSource,
     private val ioDispatcher: CoroutineDispatcher,
 ) : BooksRepository {
+
+    private val jsonDecoder = Json {
+        ignoreUnknownKeys = false
+    }
+    private val jsonEncoder = Json {
+        encodeDefaults = true
+    }
 
     init {
         booksLocalDataSource.retrieveRemoteConfigValues()
@@ -94,8 +105,19 @@ class BooksRepositoryImpl(
         .distinctUntilChanged()
 
     override suspend fun importDataFrom(jsonData: String): Result<Unit> = runCatching {
-        val books = Json.decodeFromString<List<BookResponse?>>(jsonData).mapNotNull { it }
-        booksLocalDataSource.importDataFrom(books.map { it.toDomain() })
+        val jsonElement = jsonDecoder.parseToJsonElement(jsonData)
+        if (jsonElement is JsonArray) {
+            val books = jsonDecoder
+                .decodeFromString<List<BookResponse?>>(jsonData)
+                .mapNotNull { it }
+            booksLocalDataSource.importDataFrom(books.map { it.toDomain() })
+        } else {
+            val backup = jsonDecoder.decodeFromString<BackupResponse>(jsonData)
+            val books = backup.books.map { it.toDomain() }
+            val sagas = backup.sagas.map { it.toDomain() }
+            booksLocalDataSource.importDataFrom(books)
+            sagasLocalDataSource.insertSagas(sagas)
+        }
     }
 
     override suspend fun exportDataTo(): Result<String> = runCatching {
@@ -104,7 +126,13 @@ class BooksRepositoryImpl(
             .firstOrNull()
             ?.map { it.toRemoteData() }
             .orEmpty()
-        val jsonString = Json.encodeToString(books)
+        val sagas = sagasLocalDataSource
+            .getAllSagas()
+            .firstOrNull()
+            ?.map { it.toRemoteData() }
+            .orEmpty()
+        val backup = BackupResponse(books = books, sagas = sagas)
+        val jsonString = jsonEncoder.encodeToString(backup)
         return Result.success(jsonString)
     }
 

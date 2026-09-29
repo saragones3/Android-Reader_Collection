@@ -12,6 +12,7 @@ import app.cash.turbine.test
 import aragones.sergio.readercollection.data.BooksRepositoryImpl
 import aragones.sergio.readercollection.data.UserRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
+import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.local.UserLocalDataSource
 import aragones.sergio.readercollection.data.local.model.AuthData
 import aragones.sergio.readercollection.data.local.model.UserData
@@ -58,6 +59,7 @@ class LoginViewModelTest {
     }
     private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
     private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
+    private val sagasLocalDataSource: SagasLocalDataSource = mockk()
     private val userLocalDataSource: UserLocalDataSource = mockk {
         every { username } returns testUsername
         every { userData } returns UserData(testUsername, "", "")
@@ -68,6 +70,7 @@ class LoginViewModelTest {
             booksLocalDataSource,
             booksRemoteDataSource,
             imageSearchRemoteDataSource,
+            sagasLocalDataSource,
             mainDispatcherRule.testDispatcher,
         ),
         UserRepositoryImpl(
@@ -86,6 +89,7 @@ class LoginViewModelTest {
                 booksLocalDataSource,
                 booksRemoteDataSource,
                 imageSearchRemoteDataSource,
+                sagasLocalDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
             UserRepositoryImpl(
@@ -112,6 +116,7 @@ class LoginViewModelTest {
                 booksLocalDataSource,
                 booksRemoteDataSource,
                 imageSearchRemoteDataSource,
+                sagasLocalDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
             UserRepositoryImpl(

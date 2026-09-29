@@ -12,6 +12,7 @@ import app.cash.turbine.test
 import aragones.sergio.readercollection.data.BooksRepositoryImpl
 import aragones.sergio.readercollection.data.UserRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
+import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.local.UserLocalDataSource
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
@@ -56,6 +57,7 @@ class BooksViewModelTest {
     }
     private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
     private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
+    private val sagasLocalDataSource: SagasLocalDataSource = mockk()
     private val userLocalDataSource: UserLocalDataSource = mockk {
         every { sortParam } returns testSortParam
         every { isSortDescending } returns testIsSortDescending
@@ -66,6 +68,7 @@ class BooksViewModelTest {
             booksLocalDataSource,
             booksRemoteDataSource,
             imageSearchRemoteDataSource,
+            sagasLocalDataSource,
             mainDispatcherRule.testDispatcher,
         ),
         UserRepositoryImpl(

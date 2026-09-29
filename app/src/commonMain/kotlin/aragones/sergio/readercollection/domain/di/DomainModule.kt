@@ -25,6 +25,7 @@ val domainModule = module {
             booksLocalDataSource = get(),
             booksRemoteDataSource = get(),
             imageSearchRemoteDataSource = get(),
+            sagasLocalDataSource = get(),
             ioDispatcher = get(named(DispatchersName.IO)),
         )
     }
