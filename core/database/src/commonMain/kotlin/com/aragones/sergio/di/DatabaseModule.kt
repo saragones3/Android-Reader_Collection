@@ -12,6 +12,8 @@ import androidx.sqlite.execSQL
 import com.aragones.sergio.BookDao
 import com.aragones.sergio.BooksLocalDataSource
 import com.aragones.sergio.ReaderCollectionDatabase
+import com.aragones.sergio.SagaDao
+import com.aragones.sergio.SagasLocalDataSource
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -56,5 +58,7 @@ val databaseModule = module {
             .build()
     }
     single<BookDao> { get<ReaderCollectionDatabase>().bookDao() }
+    single<SagaDao> { get<ReaderCollectionDatabase>().sagaDao() }
     factoryOf(::BooksLocalDataSource)
+    factoryOf(::SagasLocalDataSource)
 }
