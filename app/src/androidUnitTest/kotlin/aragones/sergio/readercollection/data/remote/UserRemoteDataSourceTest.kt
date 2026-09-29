@@ -634,6 +634,7 @@ class UserRemoteDataSourceTest {
     fun `GIVEN success response WHEN delete user THEN return success`() = runTest {
         val userId = "testUserId"
         coEvery { firebaseProvider.deleteBooks(any()) } just Runs
+        coEvery { firebaseProvider.deleteSagas(any()) } just Runs
         coEvery { firebaseProvider.deleteFriends(any()) } just Runs
         coEvery { firebaseProvider.deleteUserFromDatabase(any()) } just Runs
         coEvery { firebaseProvider.deletePublicProfile(any()) } just Runs
@@ -643,6 +644,7 @@ class UserRemoteDataSourceTest {
 
         assertEquals(true, result.isSuccess)
         coVerify(exactly = 1) { firebaseProvider.deleteBooks(userId) }
+        coVerify(exactly = 1) { firebaseProvider.deleteSagas(userId) }
         coVerify(exactly = 1) { firebaseProvider.deleteFriends(userId) }
         coVerify(exactly = 1) { firebaseProvider.deleteUserFromDatabase(userId) }
         coVerify(exactly = 1) { firebaseProvider.deletePublicProfile(userId) }
@@ -655,6 +657,7 @@ class UserRemoteDataSourceTest {
         val userId = "testUserId"
         val exception = RuntimeException("Firestore error")
         coEvery { firebaseProvider.deleteBooks(any()) } just Runs
+        coEvery { firebaseProvider.deleteSagas(any()) } just Runs
         coEvery { firebaseProvider.deleteFriends(any()) } just Runs
         coEvery { firebaseProvider.deleteUserFromDatabase(any()) } throws exception
 
@@ -663,6 +666,7 @@ class UserRemoteDataSourceTest {
         assertEquals(true, result.isFailure)
         assertEquals(exception, result.exceptionOrNull())
         coVerify(exactly = 1) { firebaseProvider.deleteBooks(userId) }
+        coVerify(exactly = 1) { firebaseProvider.deleteSagas(userId) }
         coVerify(exactly = 1) { firebaseProvider.deleteFriends(userId) }
         coVerify(exactly = 1) { firebaseProvider.deleteUserFromDatabase(userId) }
         coVerify(exactly = 0) { firebaseProvider.deletePublicProfile(userId) }

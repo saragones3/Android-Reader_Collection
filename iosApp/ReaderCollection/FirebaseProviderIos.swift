@@ -13,6 +13,7 @@ import FirebaseRemoteConfig
 private let PUBLIC_PROFILES_PATH = "public_profiles"
 private let USERS_PATH = "users"
 private let BOOKS_PATH = "books"
+private let SAGAS_PATH = "sagas"
 private let FRIENDS_PATH = "friends"
 private let EMAIL_KEY = "email"
 private let UUID_KEY = "uuid"
@@ -347,6 +348,67 @@ class FirebaseProviderIos: FirebaseProvider {
             .documents
             .map({ $0.reference })
         books.forEach({
+            batch.deleteDocument($0)
+        })
+        batch.setData(["lastUpdated" : FieldValue.serverTimestamp()], forDocument: userRef, merge: true)
+        try await batch.commit()
+    }
+
+    func getSagas(userId: String) -> Kotlinx_coroutines_coreFlow {
+        return FlowUtilsKt.createBooksFlow(fetcher: { [weak self] callback in
+            Task {
+                do {
+                    let sagas = try await self?.firestore
+                        .collection(USERS_PATH)
+                        .document(userId).collection(SAGAS_PATH)
+                        .getDocuments()
+                        .documents
+                        .map({
+                            KotlinPair(first: $0.documentID as NSString, second: $0.data() as NSDictionary)
+                        }) ?? []
+                    callback(sagas)
+                } catch {
+                    callback([])
+                }
+            }
+        })
+    }
+
+    func syncSagas(uuid: String, sagasToSave: [SagaResponse], sagasToRemove: [SagaResponse]) async throws {
+        let batch = firestore.batch()
+        let userRef = firestore
+            .collection(USERS_PATH)
+            .document(uuid)
+        let sagasRef = userRef
+            .collection(SAGAS_PATH)
+
+        sagasToSave.forEach { saga in
+            let docRef = sagasRef.document(saga.id)
+            let values = saga.toMap()
+            batch.setData(values, forDocument: docRef)
+        }
+
+        sagasToRemove.forEach { saga in
+            let docRef = sagasRef.document(saga.id)
+            batch.deleteDocument(docRef)
+        }
+
+        batch.setData(["lastUpdated" : FieldValue.serverTimestamp()], forDocument: userRef, merge: true)
+
+        try await batch.commit()
+    }
+
+    func deleteSagas(userId: String) async throws {
+        let batch = firestore.batch()
+        let userRef = firestore
+            .collection(USERS_PATH)
+            .document(userId)
+        let sagas = try await userRef
+            .collection(SAGAS_PATH)
+            .getDocuments()
+            .documents
+            .map({ $0.reference })
+        sagas.forEach({
             batch.deleteDocument($0)
         })
         batch.setData(["lastUpdated" : FieldValue.serverTimestamp()], forDocument: userRef, merge: true)

@@ -56,4 +56,8 @@ data class BookResponse(
     var state: String? = null,
     @SerialName("priority")
     var priority: Int = -1,
+    @SerialName("sagaId")
+    var sagaId: String? = null,
+    @SerialName("sagaPosition")
+    var sagaPosition: Int = 0,
 ) : BaseModel<String>
