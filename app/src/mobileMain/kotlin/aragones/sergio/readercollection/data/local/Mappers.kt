@@ -8,7 +8,9 @@ package aragones.sergio.readercollection.data.local
 import aragones.sergio.readercollection.data.remote.model.GENRES
 import aragones.sergio.readercollection.data.remote.model.GenreResponse
 import aragones.sergio.readercollection.domain.model.Book
+import aragones.sergio.readercollection.domain.model.Saga
 import com.aragones.sergio.model.Book as BookLocal
+import com.aragones.sergio.model.Saga as SagaLocal
 import com.aragones.sergio.util.extensions.toLocalDate
 import com.aragones.sergio.util.extensions.toLong
 
@@ -34,6 +36,8 @@ fun Book.toLocalData(): BookLocal = BookLocal(
     language = language,
     state = state,
     priority = priority,
+    sagaId = sagaId,
+    sagaPosition = sagaPosition,
 )
 
 fun BookLocal.toDomain(): Book = Book(
@@ -63,4 +67,17 @@ fun BookLocal.toDomain(): Book = Book(
     language = language,
     state = state,
     priority = priority,
+    sagaId = sagaId,
+    sagaPosition = sagaPosition,
+)
+
+fun Saga.toLocalData(): SagaLocal = SagaLocal(
+    id = id,
+    name = name,
+)
+
+fun SagaLocal.toDomain(): Saga = Saga(
+    id = id,
+    name = name,
+    books = emptyList(),
 )

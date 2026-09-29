@@ -306,7 +306,8 @@ class StatisticsViewModelTest {
                     "averageRating": ${book.averageRating},
                     "ratingsCount": ${book.ratingsCount},
                     "rating": ${book.rating},
-                    "priority": ${book.priority}
+                    "priority": ${book.priority},
+                    "sagaPosition": ${book.sagaPosition}
                 }]
                 """.trimIndent(),
             )
@@ -353,7 +354,8 @@ class StatisticsViewModelTest {
                     "averageRating": ${book.averageRating},
                     "ratingsCount": ${book.ratingsCount},
                     "rating": ${book.rating},
-                    "priority": ${book.priority}
+                    "priority": ${book.priority},
+                    "sagaPosition": ${book.sagaPosition}
                 }]
                 """.trimIndent(),
             )
@@ -392,6 +394,8 @@ class StatisticsViewModelTest {
             format = "format",
             state = "state",
             priority = 8,
+            sagaId = null,
+            sagaPosition = -1,
         )
         every { booksLocalDataSource.getAllBooks() } returns flowOf(listOf(book))
 
@@ -423,7 +427,9 @@ class StatisticsViewModelTest {
                     "image" : "${book.image}",
                     "format" : "${book.format}",
                     "state" : "${book.state}",
-                    "priority":${book.priority}
+                    "priority":${book.priority},
+                    "sagaId":${book.sagaId},
+                    "sagaPosition":${book.sagaPosition}
                 }]
                 """.trimIndent().replace("\n", "").replace(" ", ""),
                 json,
