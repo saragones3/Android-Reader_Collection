@@ -23,7 +23,6 @@ import com.aragones.sergio.model.Saga
     version = 6,
     autoMigrations = [
         AutoMigration(from = 4, to = 5),
-        AutoMigration(from = 5, to = 6),
     ],
 )
 @TypeConverters(

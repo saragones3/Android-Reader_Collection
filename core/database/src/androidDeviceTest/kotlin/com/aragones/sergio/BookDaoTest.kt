@@ -55,6 +55,8 @@ class BookDaoTest {
         language = null,
         state = "PENDING",
         priority = -1,
+        sagaId = null,
+        sagaPosition = -1,
     )
 
     @BeforeTest
@@ -280,8 +282,8 @@ class BookDaoTest {
         books.forEach {
             databaseHelper.writableDatabase.execSQL(
                 """
-                INSERT INTO Book (id, title, subtitle, authors, publisher, publishedDate, readingDate, description, summary, isbn, pageCount, categories, averageRating, ratingsCount, rating, thumbnail, image, format, language, state, priority) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO Book (id, title, subtitle, authors, publisher, publishedDate, readingDate, description, summary, isbn, pageCount, categories, averageRating, ratingsCount, rating, thumbnail, image, format, language, state, priority, sagaId, sagaPosition) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """.trimIndent(),
                 it.toSql(),
             )
@@ -325,6 +327,8 @@ class BookDaoTest {
         language = cursor.getString(18),
         state = cursor.getString(19),
         priority = cursor.getInt(20),
+        sagaId = cursor.getStringOrNull(21),
+        sagaPosition = cursor.getInt(22),
     )
 
     private fun Book.toSql(): Array<out Any?> = arrayOf<Any?>(
@@ -349,5 +353,7 @@ class BookDaoTest {
         language,
         state,
         priority,
+        sagaId,
+        sagaPosition,
     )
 }

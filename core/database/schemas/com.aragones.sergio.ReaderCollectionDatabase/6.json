@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 6,
-    "identityHash": "0143ab879e90723287daea5a2235f4e1",
+    "identityHash": "7eb4a27ac47bdb8b2470f8c335125023",
     "entities": [
       {
         "tableName": "book",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT, `subtitle` TEXT, `authors` TEXT, `publisher` TEXT, `publishedDate` INTEGER, `readingDate` INTEGER, `description` TEXT, `summary` TEXT, `isbn` TEXT, `pageCount` INTEGER NOT NULL, `categories` TEXT, `averageRating` REAL NOT NULL, `ratingsCount` INTEGER NOT NULL, `rating` REAL NOT NULL, `thumbnail` TEXT, `image` TEXT, `format` TEXT, `language` TEXT, `state` TEXT, `priority` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT, `subtitle` TEXT, `authors` TEXT, `publisher` TEXT, `publishedDate` INTEGER, `readingDate` INTEGER, `description` TEXT, `summary` TEXT, `isbn` TEXT, `pageCount` INTEGER NOT NULL, `categories` TEXT, `averageRating` REAL NOT NULL, `ratingsCount` INTEGER NOT NULL, `rating` REAL NOT NULL, `thumbnail` TEXT, `image` TEXT, `format` TEXT, `language` TEXT, `state` TEXT, `priority` INTEGER NOT NULL, `sagaId` TEXT, `sagaPosition` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -118,6 +118,17 @@
             "columnName": "priority",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "sagaId",
+            "columnName": "sagaId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sagaPosition",
+            "columnName": "sagaPosition",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -154,7 +165,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0143ab879e90723287daea5a2235f4e1')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7eb4a27ac47bdb8b2470f8c335125023')"
     ]
   }
 }
