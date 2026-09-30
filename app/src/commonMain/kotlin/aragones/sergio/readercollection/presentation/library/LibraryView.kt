@@ -3,7 +3,7 @@
  * Created by Sergio Aragonés on 12/1/2025
  */
 
-package aragones.sergio.readercollection.presentation.books
+package aragones.sergio.readercollection.presentation.library
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -17,18 +17,18 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun BooksView(
+fun LibraryView(
     onBookClick: (String) -> Unit,
     onShowAll: (String, String?, Boolean, String) -> Unit,
     onAddBook: () -> Unit,
-    viewModel: BooksViewModel = koinViewModel(),
+    viewModel: LibraryViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
     val sortingPickerState by viewModel.sortingPickerState.collectAsState()
-    val error by viewModel.booksError.collectAsState()
+    val error by viewModel.libraryError.collectAsState()
 
     ReaderCollectionApp(navigationBarColor = MaterialTheme.colorScheme.primary) {
-        BooksScreen(
+        LibraryScreen(
             state = state,
             onSortClick = {
                 viewModel.showSortingPickerState()

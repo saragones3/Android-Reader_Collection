@@ -25,13 +25,13 @@
     <string name="wrong_credentials">Username or password are not correct</string>
     <string name="error_user_found">There is already a user with that name. Please, choose another one.</string>
 
-    //BOOKS
-    <string name="title_books">Bookshelf</string>
+    //LIBRARY
+    <string name="title_library">Library</string>
     <plurals name="title_books_count">
         <item quantity="one">%1$d available book</item>
         <item quantity="other">%1$d available books</item>
     </plurals>
-    <string name="search_in_library">Search in my bookshelf</string>
+    <string name="search_in_library">Search in my library</string>
     <string name="new_book">New</string>
     <string name="format_title">Format</string>
     <string name="state">State</string>
@@ -41,7 +41,7 @@
     <string name="read">Read</string>
     <string name="show_all">Show all</string>
     <string name="no_results_text">No results found</string>
-    <string name="no_search_yet_text">Search for a book in order to add it to your collection.</string>
+    <string name="no_search_yet_text">Search for a book in order to add it to your library.</string>
 
     //SEARCH
     <string name="title_search">Search</string>
@@ -57,7 +57,7 @@
     //STATISTICS
     <string name="title_stats">Statistics</string>
     <string name="reading_dashboard">Reading Dashboard</string>
-    <string name="reading_dashboard_description">A comprehensive view of your reading habits and your collection.</string>
+    <string name="reading_dashboard_description">A comprehensive view of your reading habits and your library.</string>
     <string name="total_books_read">Total books read</string>
     <string name="books_per_year">Books per year</string>
     <string name="pages_per_year">Pages per year</string>
@@ -173,7 +173,7 @@
     <string name="community">Community</string>
     <string name="community_description">Connect with readers and explore their libraries.</string>
     <string name="no_friends_yet_title">No friends yet</string>
-    <string name="no_friends_yet_subtitle">Find other readers to share your collections with and discover new reads together.</string>
+    <string name="no_friends_yet_subtitle">Find other readers to share your libraries with and discover new reads together.</string>
     <string name="friends_tab_title">My friends</string>
     <string name="requests_tab_title">My requests</string>
     <string name="view_library_action">View library</string>
@@ -233,7 +233,7 @@
     <string name="error_server">There was an error with your request. Please, try again.</string>
     <string name="error_search">You must provide a text to search.</string>
     <string name="error_no_book">There is no book with that id.</string>
-    <string name="error_resource_found">This book is already in your collection.</string>
+    <string name="error_resource_found">This book is already in your library.</string>
     <string name="error_database">There was an error with the database. Please, try again.</string>
     <string name="error_file_data">There is an error with the data format. Please, be sure data is in the correct format.</string>
 
@@ -286,7 +286,7 @@
     //OTHERS
     <string name="no_rated_description">No rated</string>
     <string name="library_ready_title">Your library is ready</string>
-    <string name="empty_library_description">The shelves are empty but full of possibilities. Add books to start building your personal collection.</string>
+    <string name="empty_library_description">The shelves are empty but full of possibilities. Add books to start building your personal library.</string>
     <string name="empty_read_library_description">The shelves are empty but full of possibilities. Read books to start building your reading habits.</string>
     <string name="explore_catalog_action">Explore catalog</string>
     <string name="no_matching_records">No matching records</string>

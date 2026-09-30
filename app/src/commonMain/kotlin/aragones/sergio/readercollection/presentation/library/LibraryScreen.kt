@@ -3,7 +3,7 @@
  * Created by Sergio Aragonés on 28/12/2024
  */
 
-package aragones.sergio.readercollection.presentation.books
+package aragones.sergio.readercollection.presentation.library
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -77,7 +77,6 @@ import com.aragones.sergio.util.BookState
 import com.aragones.sergio.util.Constants
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import reader_collection.app.generated.resources.Res
 import reader_collection.app.generated.resources.accept
@@ -91,13 +90,12 @@ import reader_collection.app.generated.resources.pending
 import reader_collection.app.generated.resources.read
 import reader_collection.app.generated.resources.search_in_library
 import reader_collection.app.generated.resources.sort_books
-import reader_collection.app.generated.resources.title_books
-import reader_collection.app.generated.resources.title_books_count
+import reader_collection.app.generated.resources.title_library
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BooksScreen(
-    state: BooksUiState,
+fun LibraryScreen(
+    state: LibraryUiState,
     onSortClick: () -> Unit,
     onSearch: (String) -> Unit,
     onBookClick: (String) -> Unit,
@@ -116,8 +114,8 @@ fun BooksScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         Column {
-            BooksToolbar(state, scrollState, onSortClick)
-            BooksScreenContent(
+            LibraryToolbar(scrollState, onSortClick)
+            LibraryScreenContent(
                 state = state,
                 scrollState = scrollState,
                 onSearch = onSearch,
@@ -177,8 +175,8 @@ fun BooksScreen(
 }
 
 @Composable
-private fun BooksScreenContent(
-    state: BooksUiState,
+private fun LibraryScreenContent(
+    state: LibraryUiState,
     scrollState: ScrollState,
     onSearch: (String) -> Unit,
     onBookClick: (String) -> Unit,
@@ -209,7 +207,7 @@ private fun BooksScreenContent(
         )
         Spacer(Modifier.height(16.dp))
         when (state) {
-            is BooksUiState.Empty -> if (state.query.isEmpty()) {
+            is LibraryUiState.Empty -> if (state.query.isEmpty()) {
                 EmptyStateCard(
                     subtitle = stringResource(Res.string.empty_library_description),
                     modifier = Modifier
@@ -230,7 +228,7 @@ private fun BooksScreenContent(
                         }.padding(vertical = 24.dp),
                 )
             }
-            is BooksUiState.Success -> BooksComponent(
+            is LibraryUiState.Success -> LibraryComponent(
                 books = state.books,
                 query = state.query,
                 onBookClick = onBookClick,
@@ -248,8 +246,7 @@ private fun BooksScreenContent(
 }
 
 @Composable
-private fun BooksToolbar(
-    state: BooksUiState,
+private fun LibraryToolbar(
     scrollState: ScrollState,
     onSortClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -262,22 +259,9 @@ private fun BooksToolbar(
             }
         }
     }
-    val subtitle = when (state) {
-        is BooksUiState.Empty -> pluralStringResource(
-            Res.plurals.title_books_count,
-            0,
-            0,
-        )
-        is BooksUiState.Success -> pluralStringResource(
-            Res.plurals.title_books_count,
-            state.books.books.size,
-            state.books.books.size,
-        )
-    }
     CustomToolbar(
-        title = stringResource(Res.string.title_books),
+        title = stringResource(Res.string.title_library),
         modifier = modifier.shadow(elevation),
-        subtitle = subtitle,
         backgroundColor = MaterialTheme.colorScheme.background,
         actions = {
             TopAppBarIcon(
@@ -290,7 +274,7 @@ private fun BooksToolbar(
 }
 
 @Composable
-private fun BooksComponent(
+private fun LibraryComponent(
     books: Books,
     query: String,
     onBookClick: (String) -> Unit,
@@ -457,11 +441,11 @@ private fun BottomSheetContent(
 
 @CustomPreviewLightDark
 @Composable
-fun BooksScreenPreview(
-    @PreviewParameter(BooksScreenPreviewParameterProvider::class) state: BooksUiState,
+fun LibraryScreenPreview(
+    @PreviewParameter(LibraryScreenPreviewParameterProvider::class) state: LibraryUiState,
 ) {
     ReaderCollectionTheme {
-        BooksScreen(
+        LibraryScreen(
             state = state,
             onSortClick = {},
             onSearch = {},
@@ -476,11 +460,11 @@ fun BooksScreenPreview(
     }
 }
 
-private class BooksScreenPreviewParameterProvider : PreviewParameterProvider<BooksUiState> {
+private class LibraryScreenPreviewParameterProvider : PreviewParameterProvider<LibraryUiState> {
 
-    override val values: Sequence<BooksUiState>
+    override val values: Sequence<LibraryUiState>
         get() = sequenceOf(
-            BooksUiState.Success(
+            LibraryUiState.Success(
                 books = Books(
                     listOf(
                         Book("1").copy(
@@ -517,7 +501,7 @@ private class BooksScreenPreviewParameterProvider : PreviewParameterProvider<Boo
                 isLoading = false,
                 query = "",
             ),
-            BooksUiState.Success(
+            LibraryUiState.Success(
                 books = Books(
                     listOf(
                         Book("1").copy(
@@ -535,7 +519,7 @@ private class BooksScreenPreviewParameterProvider : PreviewParameterProvider<Boo
                 isLoading = true,
                 query = "text",
             ),
-            BooksUiState.Success(
+            LibraryUiState.Success(
                 books = Books(
                     listOf(
                         Book("1").copy(
@@ -553,7 +537,7 @@ private class BooksScreenPreviewParameterProvider : PreviewParameterProvider<Boo
                 isLoading = true,
                 query = "text",
             ),
-            BooksUiState.Success(
+            LibraryUiState.Success(
                 books = Books(
                     listOf(
                         Book("1").copy(
@@ -571,7 +555,7 @@ private class BooksScreenPreviewParameterProvider : PreviewParameterProvider<Boo
                 isLoading = true,
                 query = "text",
             ),
-            BooksUiState.Empty(query = "", isLoading = false),
-            BooksUiState.Empty(query = "text", isLoading = true),
+            LibraryUiState.Empty(query = "", isLoading = false),
+            LibraryUiState.Empty(query = "text", isLoading = true),
         )
 }

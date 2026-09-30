@@ -29,14 +29,14 @@
     <string name="wrong_credentials">El usuario o la contraseña son incorrectos</string>
     <string name="error_user_found">Ya hay un usuario con ese nombre. Por favor, elige otro.</string>
 
-    //BOOKS
-    <string name="title_books">Librería</string>
+    //LIBRARY
+    <string name="title_library">Biblioteca</string>
     <plurals name="title_books_count">
         <item quantity="one">%1$d libro disponible</item>
         <item quantity="many">%1$d libros disponibles</item>
         <item quantity="other">%1$d libros disponibles</item>
     </plurals>
-    <string name="search_in_library">Buscar en mi librería</string>
+    <string name="search_in_library">Buscar en mi biblioteca</string>
     <string name="new_book">Nuevo</string>
     <string name="format_title">Formato</string>
     <string name="state">Estado</string>
@@ -46,7 +46,7 @@
     <string name="read">Leídos</string>
     <string name="show_all">Ver todo</string>
     <string name="no_results_text">No hemos encontrado resultados</string>
-    <string name="no_search_yet_text">Busca un libro para añadirlo a tu colección.</string>
+    <string name="no_search_yet_text">Busca un libro para añadirlo a tu biblioteca.</string>
 
     //SEARCH
     <string name="title_search">Búsqueda</string>
@@ -62,7 +62,7 @@
     //STATISTICS
     <string name="title_stats">Estadísticas</string>
     <string name="reading_dashboard">Panel de lectura</string>
-    <string name="reading_dashboard_description">Una vista completa de tus hábitos de lectura y tu colección.</string>
+    <string name="reading_dashboard_description">Una vista completa de tus hábitos de lectura y tu biblioteca.</string>
     <string name="total_books_read">Total de libros leídos</string>
     <string name="books_per_year">Libros por año</string>
     <string name="pages_per_year">Páginas por año</string>
@@ -168,7 +168,7 @@
     <string name="community">Comunidad</string>
     <string name="community_description">Conecta con otros lectores y explora sus librerías.</string>
     <string name="no_friends_yet_title">Aún no tienes amigos</string>
-    <string name="no_friends_yet_subtitle">Busca a otros lectores para compartir vuestras colecciones y descubrir nuevas lecturas juntos.</string>
+    <string name="no_friends_yet_subtitle">Busca a otros lectores para compartir vuestras bibliotecas y descubrir nuevas lecturas juntos.</string>
     <string name="friends_tab_title">Mis amigos</string>
     <string name="requests_tab_title">Mis solicitudes</string>
     <string name="view_library_action">Ver librería</string>
@@ -219,7 +219,7 @@
     <string name="error_server">Hubo un error con tu petición. Por favor, inténtalo otra vez.</string>
     <string name="error_search">Debes introducir un texto para buscar.</string>
     <string name="error_no_book">No existe un libro con ese id.</string>
-    <string name="error_resource_found">Este libro ya está en tu colección.</string>
+    <string name="error_resource_found">Este libro ya está en tu biblioteca.</string>
     <string name="error_database">Hubo un error con la base de datos. Por favor, inténtalo otra vez.</string>
     <string name="error_file_data">Hay un error con el formato de los datos. Por favor, asegúrate de que los datos están en el formato correcto.</string>
 
@@ -273,7 +273,7 @@
     //OTHERS
     <string name="no_rated_description">Sin puntuar</string>
     <string name="library_ready_title">Tu biblioteca está lista</string>
-    <string name="empty_library_description">Los estantes están vacíos pero llenos de posibilidades. Añade libros para comenzar a construir tu colección personal.</string>
+    <string name="empty_library_description">Los estantes están vacíos pero llenos de posibilidades. Añade libros para comenzar a construir tu biblioteca personal.</string>
     <string name="empty_read_library_description">Los estantes están vacíos pero llenos de posibilidades. Lee libros para comenzar a construir tus hábitos de lectura.</string>
     <string name="explore_catalog_action">Explorar catálogo</string>
     <string name="no_matching_records">No hay registros coincidentes</string>

@@ -35,7 +35,7 @@ sealed class Route {
     data object Register : Route()
 
     @Serializable
-    data object BooksHome : Route()
+    data object LibraryHome : Route()
 
     @Serializable
     data object StatisticsHome : Route()

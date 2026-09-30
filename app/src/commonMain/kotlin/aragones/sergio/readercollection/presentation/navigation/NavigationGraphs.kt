@@ -15,8 +15,8 @@ import aragones.sergio.readercollection.presentation.account.AccountView
 import aragones.sergio.readercollection.presentation.bookdetail.BookDetailView
 import aragones.sergio.readercollection.presentation.bookimageselection.BookImageSelectionView
 import aragones.sergio.readercollection.presentation.booklist.BookListView
-import aragones.sergio.readercollection.presentation.books.BooksView
 import aragones.sergio.readercollection.presentation.friends.FriendsView
+import aragones.sergio.readercollection.presentation.library.LibraryView
 import aragones.sergio.readercollection.presentation.login.LoginView
 import aragones.sergio.readercollection.presentation.register.RegisterView
 import aragones.sergio.readercollection.presentation.search.SearchView
@@ -54,12 +54,12 @@ fun NavGraphBuilder.authGraph(navController: NavHostController, navigator: Navig
 }
 
 fun NavGraphBuilder.booksGraph(navController: NavHostController) {
-    navigation<Route.Books>(startDestination = Route.BooksHome) {
-        composable<Route.BooksHome>(
+    navigation<Route.Books>(startDestination = Route.LibraryHome) {
+        composable<Route.LibraryHome>(
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None },
         ) {
-            BooksView(
+            LibraryView(
                 onBookClick = { bookId ->
                     navController.navigate(
                         Route.BookDetail(bookId),

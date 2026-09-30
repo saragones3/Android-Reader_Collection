@@ -20,9 +20,9 @@ import aragones.sergio.readercollection.data.remote.UserRemoteDataSource
 import aragones.sergio.readercollection.domain.model.Book
 import aragones.sergio.readercollection.domain.model.Books
 import aragones.sergio.readercollection.domain.model.ErrorModel
-import aragones.sergio.readercollection.presentation.books.BooksUiState
-import aragones.sergio.readercollection.presentation.books.BooksViewModel
 import aragones.sergio.readercollection.presentation.components.UiSortingPickerState
+import aragones.sergio.readercollection.presentation.library.LibraryUiState
+import aragones.sergio.readercollection.presentation.library.LibraryViewModel
 import aragones.sergio.readercollection.presentation.utils.MainDispatcherRule
 import com.aragones.sergio.util.BookState
 import com.aragones.sergio.util.Constants
@@ -43,7 +43,7 @@ import org.junit.Rule
 import reader_collection.app.generated.resources.Res
 import reader_collection.app.generated.resources.error_database
 
-class BooksViewModelTest {
+class LibraryViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -63,7 +63,7 @@ class BooksViewModelTest {
         every { isSortDescending } returns testIsSortDescending
     }
     private val userRemoteDataSource: UserRemoteDataSource = mockk()
-    private val viewModel = BooksViewModel(
+    private val viewModel = LibraryViewModel(
         BooksRepositoryImpl(
             booksLocalDataSource,
             booksRemoteDataSource,
@@ -87,18 +87,18 @@ class BooksViewModelTest {
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
 
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, book3)),
                     query = "",
                     isLoading = false,
@@ -115,18 +115,18 @@ class BooksViewModelTest {
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
 
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Empty(
+                LibraryUiState.Empty(
                     query = "",
                     isLoading = false,
                 ),
@@ -143,18 +143,18 @@ class BooksViewModelTest {
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
 
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Empty(
+                    LibraryUiState.Empty(
                         query = "",
                         isLoading = false,
                     ),
@@ -164,7 +164,7 @@ class BooksViewModelTest {
                 booksFlow.emit(listOf(Book("")))
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(Book(""))),
                         query = "",
                         isLoading = false,
@@ -185,18 +185,18 @@ class BooksViewModelTest {
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
 
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = false,
@@ -207,7 +207,7 @@ class BooksViewModelTest {
                 viewModel.updatePickerState("rating", testIsSortDescending)
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book2, book1, book3)),
                         query = "",
                         isLoading = false,
@@ -220,7 +220,7 @@ class BooksViewModelTest {
 
     @Test
     fun `GIVEN dialog shown WHEN closeDialogs THEN dialog message is reset`() = runTest {
-        viewModel.booksError.test {
+        viewModel.libraryError.test {
             assertEquals(null, awaitItem())
             coEvery {
                 booksLocalDataSource.updateBooks(any())
@@ -242,7 +242,7 @@ class BooksViewModelTest {
 
     @Test
     fun `GIVEN no dialog shown WHEN closeDialogs THEN do nothing`() = runTest {
-        viewModel.booksError.test {
+        viewModel.libraryError.test {
             assertEquals(null, awaitItem())
 
             viewModel.closeDialogs()
@@ -317,17 +317,17 @@ class BooksViewModelTest {
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, book3)),
                     query = "",
                     isLoading = false,
@@ -354,17 +354,17 @@ class BooksViewModelTest {
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = false,
@@ -375,7 +375,7 @@ class BooksViewModelTest {
                 viewModel.searchBooks(query)
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = query,
                         isLoading = false,
@@ -383,7 +383,7 @@ class BooksViewModelTest {
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2)),
                         query = query,
                         isLoading = false,
@@ -405,17 +405,17 @@ class BooksViewModelTest {
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = false,
@@ -426,7 +426,7 @@ class BooksViewModelTest {
                 viewModel.searchBooks(query)
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = query,
                         isLoading = false,
@@ -434,7 +434,7 @@ class BooksViewModelTest {
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Empty(
+                    LibraryUiState.Empty(
                         query = query,
                         isLoading = false,
                     ),
@@ -451,17 +451,17 @@ class BooksViewModelTest {
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Empty(
+                LibraryUiState.Empty(
                     query = "",
                     isLoading = false,
                 ),
@@ -471,7 +471,7 @@ class BooksViewModelTest {
             viewModel.searchBooks(query)
 
             assertEquals(
-                BooksUiState.Empty(
+                LibraryUiState.Empty(
                     query = query,
                     isLoading = false,
                 ),
@@ -492,17 +492,17 @@ class BooksViewModelTest {
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = false,
@@ -520,7 +520,7 @@ class BooksViewModelTest {
                 )
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = true,
@@ -528,7 +528,7 @@ class BooksViewModelTest {
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(
                             listOf(book1.copy(priority = 1), book2.copy(priority = 0), book3),
                         ),
@@ -560,17 +560,17 @@ class BooksViewModelTest {
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2)),
                         query = "",
                         isLoading = false,
@@ -597,17 +597,17 @@ class BooksViewModelTest {
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2)),
                     query = "",
                     isLoading = false,
@@ -635,17 +635,17 @@ class BooksViewModelTest {
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, book3)),
                     query = "",
                     isLoading = false,
@@ -654,13 +654,13 @@ class BooksViewModelTest {
             )
 
             val state = this
-            viewModel.booksError.test {
+            viewModel.libraryError.test {
                 assertEquals(null, awaitItem())
 
                 viewModel.switchBooksPriority(fromIndex = 0, toIndex = 1)
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = true,
@@ -668,7 +668,7 @@ class BooksViewModelTest {
                     state.awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = false,
@@ -707,17 +707,17 @@ class BooksViewModelTest {
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, book3)),
                     query = "",
                     isLoading = false,
@@ -729,7 +729,7 @@ class BooksViewModelTest {
             booksFlow.emit(listOf(book1, book2, modifiedBook))
 
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, book3)),
                     query = "",
                     isLoading = true,
@@ -737,7 +737,7 @@ class BooksViewModelTest {
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, modifiedBook)),
                     query = "",
                     isLoading = false,
@@ -764,17 +764,17 @@ class BooksViewModelTest {
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = false,
@@ -788,7 +788,7 @@ class BooksViewModelTest {
                 )
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = true,
@@ -796,7 +796,7 @@ class BooksViewModelTest {
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, modifiedReadBook)),
                         query = "",
                         isLoading = false,
@@ -821,17 +821,17 @@ class BooksViewModelTest {
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = false,
@@ -845,7 +845,7 @@ class BooksViewModelTest {
                 )
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = true,
@@ -853,7 +853,7 @@ class BooksViewModelTest {
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, modifiedPendingBook)),
                         query = "",
                         isLoading = false,
@@ -878,17 +878,17 @@ class BooksViewModelTest {
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = false,
@@ -902,7 +902,7 @@ class BooksViewModelTest {
                 )
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = true,
@@ -910,7 +910,7 @@ class BooksViewModelTest {
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, modifiedPendingBook)),
                         query = "",
                         isLoading = false,
@@ -933,17 +933,17 @@ class BooksViewModelTest {
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, book3)),
                     query = "",
                     isLoading = false,
@@ -952,13 +952,13 @@ class BooksViewModelTest {
             )
 
             val state = this
-            viewModel.booksError.test {
+            viewModel.libraryError.test {
                 assertEquals(null, awaitItem())
 
                 viewModel.setBook(modifiedBook)
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = true,
@@ -966,7 +966,7 @@ class BooksViewModelTest {
                     state.awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
                         query = "",
                         isLoading = false,

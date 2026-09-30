@@ -3,7 +3,7 @@
  * Created by Sergio Aragonés on 18/10/2020
  */
 
-package aragones.sergio.readercollection.presentation.books
+package aragones.sergio.readercollection.presentation.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -25,16 +25,16 @@ import kotlinx.coroutines.launch
 import reader_collection.app.generated.resources.Res
 import reader_collection.app.generated.resources.error_database
 
-class BooksViewModel(
+class LibraryViewModel(
     private val booksRepository: BooksRepository,
     userRepository: UserRepository,
 ) : ViewModel() {
 
     //region Private properties
     private var originalBooks = emptyList<Book>()
-    val state: StateFlow<BooksUiState>
-        field = MutableStateFlow<BooksUiState>(
-            BooksUiState.Empty(query = "", isLoading = false),
+    val state: StateFlow<LibraryUiState>
+        field = MutableStateFlow<LibraryUiState>(
+            LibraryUiState.Empty(query = "", isLoading = false),
         )
     val sortingPickerState: StateFlow<UiSortingPickerState>
         field = MutableStateFlow<UiSortingPickerState>(
@@ -44,7 +44,7 @@ class BooksViewModel(
                 isSortDescending = userRepository.isSortDescending,
             ),
         )
-    val booksError: StateFlow<ErrorModel?>
+    val libraryError: StateFlow<ErrorModel?>
         field = MutableStateFlow<ErrorModel?>(null)
     //endregion
 
@@ -52,8 +52,8 @@ class BooksViewModel(
     fun fetchBooks() {
         state.update {
             when (it) {
-                is BooksUiState.Empty -> it.copy(isLoading = true)
-                is BooksUiState.Success -> it.copy(isLoading = true)
+                is LibraryUiState.Empty -> it.copy(isLoading = true)
+                is LibraryUiState.Success -> it.copy(isLoading = true)
             }
         }
 
@@ -67,7 +67,7 @@ class BooksViewModel(
     }
 
     fun closeDialogs() {
-        booksError.value = null
+        libraryError.value = null
     }
 
     fun showSortingPickerState() {
@@ -84,16 +84,16 @@ class BooksViewModel(
 
     fun searchBooks(query: String) {
         state.value = when (val currentState = state.value) {
-            is BooksUiState.Empty -> currentState.copy(query = query)
-            is BooksUiState.Success -> currentState.copy(query = query)
+            is LibraryUiState.Empty -> currentState.copy(query = query)
+            is LibraryUiState.Success -> currentState.copy(query = query)
         }
         sortBooks()
     }
 
     fun switchBooksPriority(fromIndex: Int, toIndex: Int) {
         val books = when (val currentState = state.value) {
-            is BooksUiState.Empty -> emptyList()
-            is BooksUiState.Success -> currentState.books.books
+            is LibraryUiState.Empty -> emptyList()
+            is LibraryUiState.Success -> currentState.books.books
         }.filter { it.isPending() }
             .sortedBy { it.priority }
             .map { it.copy() }
@@ -110,8 +110,8 @@ class BooksViewModel(
 
     fun setBook(book: Book) = viewModelScope.launch {
         state.value = when (val currentState = state.value) {
-            is BooksUiState.Empty -> currentState.copy(isLoading = true)
-            is BooksUiState.Success -> currentState.copy(isLoading = true)
+            is LibraryUiState.Empty -> currentState.copy(isLoading = true)
+            is LibraryUiState.Success -> currentState.copy(isLoading = true)
         }
         var selectedBook = book
         if (book.readingDate == null && book.state == BookState.READ) {
@@ -121,8 +121,8 @@ class BooksViewModel(
         }
         if (book.priority == -1 && book.state == BookState.PENDING) {
             val maxPriority = when (val currentState = state.value) {
-                is BooksUiState.Empty -> emptyList()
-                is BooksUiState.Success -> currentState.books.books
+                is LibraryUiState.Empty -> emptyList()
+                is LibraryUiState.Success -> currentState.books.books
             }.filter { it.isPending() }.maxByOrNull { it.priority }?.priority ?: -1
             selectedBook = selectedBook.copy(priority = maxPriority + 1)
         }
@@ -132,10 +132,10 @@ class BooksViewModel(
             },
             onFailure = {
                 state.value = when (val currentState = state.value) {
-                    is BooksUiState.Empty -> currentState.copy(isLoading = false)
-                    is BooksUiState.Success -> currentState.copy(isLoading = false)
+                    is LibraryUiState.Empty -> currentState.copy(isLoading = false)
+                    is LibraryUiState.Success -> currentState.copy(isLoading = false)
                 }
-                booksError.value = ErrorModel(Constants.EMPTY_VALUE, Res.string.error_database)
+                libraryError.value = ErrorModel(Constants.EMPTY_VALUE, Res.string.error_database)
             },
         )
     }
@@ -145,11 +145,11 @@ class BooksViewModel(
     private fun sortBooks() {
         val sortedBooks = getSortedBooks()
         state.value = when {
-            sortedBooks.isEmpty() -> BooksUiState.Empty(
+            sortedBooks.isEmpty() -> LibraryUiState.Empty(
                 query = state.value.query,
                 isLoading = false,
             )
-            else -> BooksUiState.Success(
+            else -> LibraryUiState.Success(
                 books = Books(sortedBooks),
                 query = state.value.query,
                 isLoading = false,
@@ -180,8 +180,8 @@ class BooksViewModel(
 
     private fun setPriorityFor(books: List<Book>) = viewModelScope.launch {
         state.value = when (val currentState = state.value) {
-            is BooksUiState.Empty -> currentState.copy(isLoading = true)
-            is BooksUiState.Success -> currentState.copy(isLoading = true)
+            is LibraryUiState.Empty -> currentState.copy(isLoading = true)
+            is LibraryUiState.Success -> currentState.copy(isLoading = true)
         }
         booksRepository.setBooks(books).fold(
             onSuccess = {
@@ -189,10 +189,10 @@ class BooksViewModel(
             },
             onFailure = {
                 state.value = when (val currentState = state.value) {
-                    is BooksUiState.Empty -> currentState.copy(isLoading = false)
-                    is BooksUiState.Success -> currentState.copy(isLoading = false)
+                    is LibraryUiState.Empty -> currentState.copy(isLoading = false)
+                    is LibraryUiState.Success -> currentState.copy(isLoading = false)
                 }
-                booksError.value = ErrorModel(
+                libraryError.value = ErrorModel(
                     Constants.EMPTY_VALUE,
                     Res.string.error_database,
                 )

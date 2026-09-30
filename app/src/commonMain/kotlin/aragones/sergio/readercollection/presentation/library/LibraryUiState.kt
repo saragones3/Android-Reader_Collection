@@ -3,22 +3,22 @@
  * Created by Sergio Aragonés on 28/12/2024
  */
 
-package aragones.sergio.readercollection.presentation.books
+package aragones.sergio.readercollection.presentation.library
 
 import aragones.sergio.readercollection.domain.model.Books
 
-sealed class BooksUiState {
+sealed class LibraryUiState {
     abstract val query: String
     abstract val isLoading: Boolean
 
     data class Empty(
         override val query: String,
         override val isLoading: Boolean,
-    ) : BooksUiState()
+    ) : LibraryUiState()
 
     data class Success(
         val books: Books,
         override val query: String,
         override val isLoading: Boolean,
-    ) : BooksUiState()
+    ) : LibraryUiState()
 }
