@@ -92,7 +92,6 @@ import reader_collection.app.generated.resources.search_in_library
 import reader_collection.app.generated.resources.sort_books
 import reader_collection.app.generated.resources.title_library
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(
     state: LibraryUiState,
@@ -106,10 +105,6 @@ fun LibraryScreen(
     onAddBook: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val sheetState = rememberModalBottomSheetState()
-    val coroutineScope = rememberCoroutineScope()
-    var selectedBook by remember { mutableStateOf<Book?>(null) }
-    var selectedState by remember { mutableStateOf<String?>(null) }
     val scrollState = rememberScrollState()
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -120,13 +115,7 @@ fun LibraryScreen(
                 scrollState = scrollState,
                 onSearch = onSearch,
                 onBookClick = onBookClick,
-                onLongClickBook = { book ->
-                    selectedBook = book
-                    selectedState = book.state
-                    coroutineScope.launch {
-                        sheetState.show()
-                    }
-                },
+                onBookStateChange = onBookStateChange,
                 onShowAll = onShowAll,
                 onSwitchToLeft = onSwitchToLeft,
                 onSwitchToRight = onSwitchToRight,
@@ -140,35 +129,6 @@ fun LibraryScreen(
             modifier = Modifier.align(Alignment.BottomEnd),
         )
     }
-    if (sheetState.isVisible) {
-        ModalBottomSheet(
-            onDismissRequest = {},
-            modifier = modifier,
-            sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.background,
-        ) {
-            selectedBook?.let { book ->
-                BottomSheetContent(
-                    title = book.title ?: "",
-                    bookState = selectedState,
-                    onStateClick = { newState ->
-                        selectedState = newState
-                    },
-                    onDone = {
-                        if (selectedState != book.state) {
-                            val modifiedBook = book.copy(state = selectedState)
-                            onBookStateChange(modifiedBook)
-                        }
-                        coroutineScope.launch {
-                            sheetState.hide()
-                            selectedState = null
-                            selectedBook = null
-                        }
-                    },
-                )
-            }
-        }
-    }
     if (state.isLoading) {
         CustomCircularProgressIndicator()
     }
@@ -180,7 +140,7 @@ private fun LibraryScreenContent(
     scrollState: ScrollState,
     onSearch: (String) -> Unit,
     onBookClick: (String) -> Unit,
-    onLongClickBook: (Book) -> Unit,
+    onBookStateChange: (Book) -> Unit,
     onShowAll: (String) -> Unit,
     onSwitchToLeft: (Int) -> Unit,
     onSwitchToRight: (Int) -> Unit,
@@ -232,7 +192,7 @@ private fun LibraryScreenContent(
                 books = state.books,
                 query = state.query,
                 onBookClick = onBookClick,
-                onLongClickBook = onLongClickBook,
+                onBookStateChange = onBookStateChange,
                 onShowAll = onShowAll,
                 onSwitchToLeft = onSwitchToLeft,
                 onSwitchToRight = onSwitchToRight,
@@ -273,12 +233,13 @@ private fun LibraryToolbar(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LibraryComponent(
     books: Books,
     query: String,
     onBookClick: (String) -> Unit,
-    onLongClickBook: (Book) -> Unit,
+    onBookStateChange: (Book) -> Unit,
     onShowAll: (String) -> Unit,
     onSwitchToLeft: (Int) -> Unit,
     onSwitchToRight: (Int) -> Unit,
@@ -287,6 +248,18 @@ private fun LibraryComponent(
     val readingBooks = books.books.filter { it.isReading() }
     val pendingBooks = books.books.filter { it.isPending() }.sortedBy { it.priority }
     val readBooks = books.books.filter { !it.isReading() && !it.isPending() }
+
+    val sheetState = rememberModalBottomSheetState()
+    val coroutineScope = rememberCoroutineScope()
+    var selectedBook by remember { mutableStateOf<Book?>(null) }
+    var selectedState by remember { mutableStateOf<String?>(null) }
+    val onLongClickBook: (Book) -> Unit = { book ->
+        selectedBook = book
+        selectedState = book.state
+        coroutineScope.launch {
+            sheetState.show()
+        }
+    }
 
     Column(modifier) {
         ReadingBooksSection(
@@ -320,6 +293,35 @@ private fun LibraryComponent(
             showDivider = false,
             onLongClickBook = onLongClickBook,
         )
+    }
+
+    if (sheetState.isVisible) {
+        ModalBottomSheet(
+            onDismissRequest = {},
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.background,
+        ) {
+            selectedBook?.let { book ->
+                BottomSheetContent(
+                    title = book.title ?: "",
+                    bookState = selectedState,
+                    onStateClick = { newState ->
+                        selectedState = newState
+                    },
+                    onDone = {
+                        if (selectedState != book.state) {
+                            val modifiedBook = book.copy(state = selectedState)
+                            onBookStateChange(modifiedBook)
+                        }
+                        coroutineScope.launch {
+                            sheetState.hide()
+                            selectedState = null
+                            selectedBook = null
+                        }
+                    },
+                )
+            }
+        }
     }
 }
 

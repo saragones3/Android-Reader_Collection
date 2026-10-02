@@ -27,14 +27,7 @@
 
     //LIBRARY
     <string name="title_library">Library</string>
-    <plurals name="title_books_count">
-        <item quantity="one">%1$d available book</item>
-        <item quantity="other">%1$d available books</item>
-    </plurals>
     <string name="search_in_library">Search in my library</string>
-    <string name="new_book">New</string>
-    <string name="format_title">Format</string>
-    <string name="state">State</string>
     <string name="show_more">Show more</string>
     <string name="reading">Reading</string>
     <string name="pending">Pending</string>
@@ -42,6 +35,13 @@
     <string name="show_all">Show all</string>
     <string name="no_results_text">No results found</string>
     <string name="no_search_yet_text">Search for a book in order to add it to your library.</string>
+
+    //BOOK LIST
+    <plurals name="title_books_count">
+        <item quantity="one">%1$d available book</item>
+        <item quantity="other">%1$d available books</item>
+    </plurals>
+    <string name="new_book">New</string>
 
     //SEARCH
     <string name="title_search">Search</string>
@@ -86,7 +86,9 @@
     <string name="read_more">Read more</string>
     <string name="summary">Summary</string>
     <string name="add_summary">Add a summary</string>
+    <string name="format_title">Format</string>
     <string name="select_format">Select a format</string>
+    <string name="state">State</string>
     <string name="select_state">Select a state</string>
     <string name="isbn" translatable="false">ISBN</string>
     <string name="add_isbn">Add the ISBN</string>

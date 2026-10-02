@@ -31,15 +31,7 @@
 
     //LIBRARY
     <string name="title_library">Biblioteca</string>
-    <plurals name="title_books_count">
-        <item quantity="one">%1$d libro disponible</item>
-        <item quantity="many">%1$d libros disponibles</item>
-        <item quantity="other">%1$d libros disponibles</item>
-    </plurals>
     <string name="search_in_library">Buscar en mi biblioteca</string>
-    <string name="new_book">Nuevo</string>
-    <string name="format_title">Formato</string>
-    <string name="state">Estado</string>
     <string name="show_more">Ver más</string>
     <string name="reading">Leyendo</string>
     <string name="pending">Pendientes</string>
@@ -47,6 +39,14 @@
     <string name="show_all">Ver todo</string>
     <string name="no_results_text">No hemos encontrado resultados</string>
     <string name="no_search_yet_text">Busca un libro para añadirlo a tu biblioteca.</string>
+
+    //BOOK LIST
+    <plurals name="title_books_count">
+        <item quantity="one">%1$d libro disponible</item>
+        <item quantity="many">%1$d libros disponibles</item>
+        <item quantity="other">%1$d libros disponibles</item>
+    </plurals>
+    <string name="new_book">Nuevo</string>
 
     //SEARCH
     <string name="title_search">Búsqueda</string>
@@ -91,7 +91,9 @@
     <string name="read_more">Leer más</string>
     <string name="summary">Resumen</string>
     <string name="add_summary">Añade un resumen</string>
+    <string name="format_title">Formato</string>
     <string name="select_format">Selecciona un formato</string>
+    <string name="state">Estado</string>
     <string name="select_state">Selecciona un estado</string>
     <string name="add_isbn">Añade el ISBN</string>
     <string name="pages">Páginas</string>
