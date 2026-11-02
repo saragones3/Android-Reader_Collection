@@ -1,0 +1,13 @@
+/*
+ * Copyright (c) 2026 Sergio Aragonés. All rights reserved.
+ * Created by Sergio Aragonés on 6/10/2026
+ */
+
+package aragones.sergio.readercollection.domain
+
+import aragones.sergio.readercollection.domain.model.Saga
+import kotlinx.coroutines.flow.Flow
+
+interface SagasRepository {
+    fun getSagas(): Flow<List<Saga>>
+}

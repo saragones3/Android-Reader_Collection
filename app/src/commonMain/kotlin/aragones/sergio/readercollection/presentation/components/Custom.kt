@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -478,6 +479,28 @@ fun CustomCard(
 }
 
 @Composable
+fun SecondaryCustomCard(
+    modifier: Modifier = Modifier,
+    contentModifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
+        shape = MaterialTheme.shapes.extraSmall,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        ),
+        content = {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = contentModifier.padding(16.dp),
+                content = content,
+            )
+        },
+    )
+}
+
+@Composable
 fun EmptyStateCard(
     subtitle: String,
     modifier: Modifier = Modifier,
@@ -891,6 +914,48 @@ private fun CustomCardPreview() {
                 )
             },
         )
+    }
+}
+
+@CustomPreviewLightDarkWithBackground
+@Composable
+private fun SecondaryCustomCardPreview() {
+    ReaderCollectionTheme {
+        CustomCard {
+            SecondaryCustomCard(
+                content = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text =
+                                """
+                                Lorem Ipsum is simply dummy text of the printing and typesetting
+                                industry. Lorem Ipsum has been the industry's standard dummy text
+                                ever since 1966, when designers at Letraset and James Mosley, the
+                                librarian at St Bride Printing Library in London, took a 1914 Cicero
+                                translation and scrambled it to make dummy text for Letraset's Body
+                                Type sheets. It has survived not only many decades, but also the
+                                leap into electronic typesetting, remaining essentially unchanged.
+                                It was popularised thanks to these sheets and more recently with
+                                desktop publishing software like Aldus PageMaker and Microsoft Word
+                                including versions of Lorem Ipsum.
+                                """.trimIndent(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                },
+            )
+        }
     }
 }
 

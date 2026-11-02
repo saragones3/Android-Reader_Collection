@@ -36,6 +36,13 @@
     <string name="no_results_text">No results found</string>
     <string name="no_search_yet_text">Search for a book in order to add it to your library.</string>
 
+    <string name="title_sagas">Sagas</string>
+    <string name="new_saga">New saga</string>
+    <string name="empty_sagas_description">You don't have any sagas yet. Create sagas to organize your book series.</string>
+    <string name="create_saga_action">Create saga</string>
+    <string name="empty_saga_title">Empty saga</string>
+    <string name="empty_saga_description">Tap to assign the first book to the collection</string>
+
     //BOOK LIST
     <plurals name="title_books_count">
         <item quantity="one">%1$d available book</item>

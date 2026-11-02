@@ -8,10 +8,12 @@ package aragones.sergio.readercollection.presentation.library
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import aragones.sergio.readercollection.domain.BooksRepository
+import aragones.sergio.readercollection.domain.SagasRepository
 import aragones.sergio.readercollection.domain.UserRepository
 import aragones.sergio.readercollection.domain.model.Book
 import aragones.sergio.readercollection.domain.model.Books
 import aragones.sergio.readercollection.domain.model.ErrorModel
+import aragones.sergio.readercollection.domain.model.Saga
 import aragones.sergio.readercollection.presentation.components.UiSortingPickerState
 import com.aragones.sergio.util.BookState
 import com.aragones.sergio.util.Constants
@@ -27,11 +29,13 @@ import reader_collection.app.generated.resources.error_database
 
 class LibraryViewModel(
     private val booksRepository: BooksRepository,
+    private val sagasRepository: SagasRepository,
     userRepository: UserRepository,
 ) : ViewModel() {
 
     //region Private properties
     private var originalBooks = emptyList<Book>()
+    private var originalSagas = emptyList<Saga>()
     val state: StateFlow<LibraryUiState>
         field = MutableStateFlow<LibraryUiState>(
             LibraryUiState.Empty(query = "", isLoading = false),
@@ -59,9 +63,11 @@ class LibraryViewModel(
 
         combine(
             booksRepository.getBooks(),
+            sagasRepository.getSagas(),
             sortingPickerState,
-        ) { books, _ ->
+        ) { books, sagas, _ ->
             originalBooks = books
+            originalSagas = sagas
             sortBooks()
         }.launchIn(viewModelScope)
     }
@@ -144,16 +150,30 @@ class LibraryViewModel(
     //region Private methods
     private fun sortBooks() {
         val sortedBooks = getSortedBooks()
+        val filteredSagas = getFilteredSagas()
         state.value = when {
-            sortedBooks.isEmpty() -> LibraryUiState.Empty(
+            sortedBooks.isEmpty() && filteredSagas.isEmpty() -> LibraryUiState.Empty(
                 query = state.value.query,
                 isLoading = false,
             )
             else -> LibraryUiState.Success(
                 books = Books(sortedBooks),
+                sagas = SagasUi(filteredSagas.map { it.toUi() }.sortedBy { it.name }),
                 query = state.value.query,
                 isLoading = false,
             )
+        }
+    }
+
+    private fun getFilteredSagas(): List<Saga> {
+        val query = state.value.query
+        if (query.isBlank()) return originalSagas
+        return originalSagas.filter { saga ->
+            saga.name.contains(query, ignoreCase = true) ||
+                saga.books.any { book ->
+                    (book.title?.contains(query, ignoreCase = true) ?: false) ||
+                        book.authorsToString().contains(query, ignoreCase = true)
+                }
         }
     }
 
@@ -197,6 +217,19 @@ class LibraryViewModel(
                     Res.string.error_database,
                 )
             },
+        )
+    }
+
+    private fun Saga.toUi(): SagaUi {
+        val authors = books
+            .mapNotNull { it.authors }
+            .flatten()
+            .distinct()
+        return SagaUi(
+            id = id,
+            name = name,
+            author = authors.joinToString(separator = ", "),
+            books = Books(books),
         )
     }
     //endregion

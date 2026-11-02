@@ -6,10 +6,12 @@
 package aragones.sergio.readercollection.domain.di
 
 import aragones.sergio.readercollection.data.BooksRepositoryImpl
+import aragones.sergio.readercollection.data.SagasRepositoryImpl
 import aragones.sergio.readercollection.data.UserRepositoryImpl
 import aragones.sergio.readercollection.data.local.di.storageModule
 import aragones.sergio.readercollection.data.remote.di.networkModule
 import aragones.sergio.readercollection.domain.BooksRepository
+import aragones.sergio.readercollection.domain.SagasRepository
 import aragones.sergio.readercollection.domain.UserRepository
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -27,6 +29,12 @@ val domainModule = module {
             imageSearchRemoteDataSource = get(),
             sagasLocalDataSource = get(),
             ioDispatcher = get(named(DispatchersName.IO)),
+        )
+    }
+    factory<SagasRepository> {
+        SagasRepositoryImpl(
+            booksLocalDataSource = get(),
+            sagasLocalDataSource = get(),
         )
     }
     factory<UserRepository> {
