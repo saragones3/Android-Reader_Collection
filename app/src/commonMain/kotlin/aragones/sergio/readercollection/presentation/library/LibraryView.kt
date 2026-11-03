@@ -9,12 +9,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.text.input.KeyboardType
 import aragones.sergio.readercollection.presentation.components.InformationAlertDialog
 import aragones.sergio.readercollection.presentation.components.LaunchedEffectOnce
 import aragones.sergio.readercollection.presentation.components.SortingPickerAlertDialog
+import aragones.sergio.readercollection.presentation.components.TextFieldAlertDialog
 import aragones.sergio.readercollection.presentation.theme.ReaderCollectionApp
+import com.aragones.sergio.util.extensions.isNotBlank
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import reader_collection.app.generated.resources.Res
+import reader_collection.app.generated.resources.new_saga
 
 @Composable
 fun LibraryView(
@@ -26,6 +31,7 @@ fun LibraryView(
     val state by viewModel.state.collectAsState()
     val sortingPickerState by viewModel.sortingPickerState.collectAsState()
     val error by viewModel.libraryError.collectAsState()
+    val sagaNameDialogMessageId by viewModel.sagaNameDialogMessageId.collectAsState()
 
     ReaderCollectionApp(navigationBarColor = MaterialTheme.colorScheme.primary) {
         LibraryScreen(
@@ -53,6 +59,21 @@ fun LibraryView(
             },
             onBookStateChange = viewModel::setBook,
             onAddBook = onAddBook,
+            onCreateSagaClick = {
+                viewModel.showSagaNameDialog(Res.string.new_saga)
+            },
+        )
+
+        TextFieldAlertDialog(
+            titleTextId = sagaNameDialogMessageId,
+            type = KeyboardType.Text,
+            onCancel = {
+                viewModel.closeDialogs()
+            },
+            onAccept = { name ->
+                viewModel.closeDialogs()
+                if (name.isNotBlank()) viewModel.createSaga(name.trim())
+            },
         )
 
         SortingPickerAlertDialog(

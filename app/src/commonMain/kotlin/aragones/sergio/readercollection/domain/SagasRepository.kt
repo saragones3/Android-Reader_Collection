@@ -10,4 +10,5 @@ import kotlinx.coroutines.flow.Flow
 
 interface SagasRepository {
     fun getSagas(): Flow<List<Saga>>
+    suspend fun createSaga(name: String): Result<Saga>
 }

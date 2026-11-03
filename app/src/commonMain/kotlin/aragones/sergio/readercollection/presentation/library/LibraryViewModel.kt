@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import reader_collection.app.generated.resources.Res
 import reader_collection.app.generated.resources.error_database
 
@@ -50,6 +51,8 @@ class LibraryViewModel(
         )
     val libraryError: StateFlow<ErrorModel?>
         field = MutableStateFlow<ErrorModel?>(null)
+    val sagaNameDialogMessageId: StateFlow<StringResource?>
+        field = MutableStateFlow<StringResource?>(null)
     //endregion
 
     //region Public methods
@@ -72,8 +75,13 @@ class LibraryViewModel(
         }.launchIn(viewModelScope)
     }
 
+    fun showSagaNameDialog(textId: StringResource) {
+        sagaNameDialogMessageId.value = textId
+    }
+
     fun closeDialogs() {
         libraryError.value = null
+        sagaNameDialogMessageId.value = null
     }
 
     fun showSortingPickerState() {
@@ -135,6 +143,28 @@ class LibraryViewModel(
         booksRepository.setBook(selectedBook).fold(
             onSuccess = {
                 /* no-op due to database is being observed */
+            },
+            onFailure = {
+                state.value = when (val currentState = state.value) {
+                    is LibraryUiState.Empty -> currentState.copy(isLoading = false)
+                    is LibraryUiState.Success -> currentState.copy(isLoading = false)
+                }
+                libraryError.value = ErrorModel(Constants.EMPTY_VALUE, Res.string.error_database)
+            },
+        )
+    }
+
+    fun createSaga(name: String) = viewModelScope.launch {
+        state.value = when (val currentState = state.value) {
+            is LibraryUiState.Empty -> currentState.copy(isLoading = true)
+            is LibraryUiState.Success -> currentState.copy(isLoading = true)
+        }
+        sagasRepository.createSaga(name).fold(
+            onSuccess = {
+                state.value = when (val currentState = state.value) {
+                    is LibraryUiState.Empty -> currentState.copy(isLoading = false)
+                    is LibraryUiState.Success -> currentState.copy(isLoading = false)
+                }
             },
             onFailure = {
                 state.value = when (val currentState = state.value) {

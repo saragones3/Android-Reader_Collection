@@ -123,6 +123,7 @@ fun LibraryScreen(
     onSwitchToRight: (Int) -> Unit,
     onBookStateChange: (Book) -> Unit,
     onAddBook: () -> Unit,
+    onCreateSagaClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
@@ -140,6 +141,7 @@ fun LibraryScreen(
                 onSwitchToLeft = onSwitchToLeft,
                 onSwitchToRight = onSwitchToRight,
                 onAddBook = onAddBook,
+                onCreateSagaClick = onCreateSagaClick,
             )
         }
         ListButton(
@@ -165,6 +167,7 @@ private fun LibraryScreenContent(
     onSwitchToLeft: (Int) -> Unit,
     onSwitchToRight: (Int) -> Unit,
     onAddBook: () -> Unit,
+    onCreateSagaClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -217,6 +220,7 @@ private fun LibraryScreenContent(
                 onShowAll = onShowAll,
                 onSwitchToLeft = onSwitchToLeft,
                 onSwitchToRight = onSwitchToRight,
+                onCreateSagaClick = onCreateSagaClick,
                 modifier = Modifier.fillMaxSize().semantics {
                     liveRegion = LiveRegionMode.Polite
                 },
@@ -265,6 +269,7 @@ private fun LibraryComponent(
     onShowAll: (String) -> Unit,
     onSwitchToLeft: (Int) -> Unit,
     onSwitchToRight: (Int) -> Unit,
+    onCreateSagaClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val readingBooks = books.books.filter { it.isReading() }
@@ -319,7 +324,7 @@ private fun LibraryComponent(
             sagas = sagas,
             onSagaClick = {},
             onBookClick = onBookClick,
-            onCreateSagaClick = {},
+            onCreateSagaClick = onCreateSagaClick,
         )
     }
 
@@ -651,6 +656,7 @@ fun LibraryScreenPreview(
             onSwitchToRight = {},
             onBookStateChange = {},
             onAddBook = {},
+            onCreateSagaClick = {},
             modifier = Modifier.background(MaterialTheme.colorScheme.background),
         )
     }

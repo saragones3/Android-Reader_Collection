@@ -9,6 +9,7 @@ import aragones.sergio.readercollection.data.local.BooksLocalDataSource
 import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.domain.SagasRepository
 import aragones.sergio.readercollection.domain.model.Saga
+import com.aragones.sergio.util.extensions.currentTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -30,4 +31,11 @@ class SagasRepositoryImpl(
             )
         }
     }.distinctUntilChanged()
+
+    override suspend fun createSaga(name: String): Result<Saga> = runCatching {
+        val sagaId = currentTime().toString()
+        val saga = Saga(id = sagaId, name = name, books = emptyList())
+        sagasLocalDataSource.insertSagas(listOf(saga))
+        saga
+    }
 }

@@ -46,6 +46,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import reader_collection.app.generated.resources.Res
 import reader_collection.app.generated.resources.error_database
+import reader_collection.app.generated.resources.new_saga
 
 class LibraryViewModelTest {
 
@@ -242,8 +243,33 @@ class LibraryViewModelTest {
         }
 
     @Test
+    fun `GIVEN no dialog shown WHEN showSagaNameDialog THEN dialog is shown`() = runTest {
+        viewModel.sagaNameDialogMessageId.test {
+            assertEquals(null, awaitItem())
+
+            viewModel.showSagaNameDialog(Res.string.new_saga)
+
+            assertEquals(Res.string.new_saga, awaitItem())
+        }
+    }
+
+    @Test
+    fun `GIVEN same dialog message shown WHEN showSagaNameDialog THEN do nothing`() = runTest {
+        viewModel.sagaNameDialogMessageId.test {
+            assertEquals(null, awaitItem())
+            viewModel.showSagaNameDialog(Res.string.new_saga)
+            assertEquals(Res.string.new_saga, awaitItem())
+
+            viewModel.showSagaNameDialog(Res.string.new_saga)
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
     fun `GIVEN dialog shown WHEN closeDialogs THEN dialog message is reset`() = runTest {
         viewModel.libraryError.test {
+            val libraryError = this
             assertEquals(null, awaitItem())
             coEvery {
                 booksLocalDataSource.updateBooks(any())
@@ -256,10 +282,17 @@ class LibraryViewModelTest {
                 ),
                 awaitItem(),
             )
+            viewModel.sagaNameDialogMessageId.test {
+                val sagaNameDialogMessageId = this
+                assertEquals(null, awaitItem())
+                viewModel.showSagaNameDialog(Res.string.new_saga)
+                assertEquals(Res.string.new_saga, awaitItem())
 
-            viewModel.closeDialogs()
+                viewModel.closeDialogs()
 
-            assertEquals(null, awaitItem())
+                assertEquals(null, libraryError.awaitItem())
+                assertEquals(null, sagaNameDialogMessageId.awaitItem())
+            }
         }
     }
 
@@ -267,10 +300,13 @@ class LibraryViewModelTest {
     fun `GIVEN no dialog shown WHEN closeDialogs THEN do nothing`() = runTest {
         viewModel.libraryError.test {
             assertEquals(null, awaitItem())
+            viewModel.sagaNameDialogMessageId.test {
+                assertEquals(null, awaitItem())
 
-            viewModel.closeDialogs()
+                viewModel.closeDialogs()
 
-            expectNoEvents()
+                expectNoEvents()
+            }
         }
     }
 
@@ -1157,4 +1193,67 @@ class LibraryViewModelTest {
                 )
             }
         }
+
+    @Test
+    fun `GIVEN valid name WHEN createSaga THEN saga is created and synced successfully`() =
+        runTest {
+            val sagaName = "Harry Potter"
+            coEvery { sagasLocalDataSource.insertSagas(any()) } just Runs
+
+            viewModel.state.test {
+                assertEquals(
+                    LibraryUiState.Empty(query = "", isLoading = false),
+                    awaitItem(),
+                )
+
+                viewModel.createSaga(sagaName)
+
+                assertEquals(
+                    LibraryUiState.Empty(query = "", isLoading = true),
+                    awaitItem(),
+                )
+                assertEquals(
+                    LibraryUiState.Empty(query = "", isLoading = false),
+                    awaitItem(),
+                )
+            }
+            coVerify { sagasLocalDataSource.insertSagas(match { it.first().name == sagaName }) }
+        }
+
+    @Test
+    fun `GIVEN failure response WHEN createSaga THEN show error`() = runTest {
+        val sagaName = "Harry Potter"
+        coEvery { sagasLocalDataSource.insertSagas(any()) } throws RuntimeException()
+
+        viewModel.state.test {
+            val state = this
+            assertEquals(
+                LibraryUiState.Empty(query = "", isLoading = false),
+                awaitItem(),
+            )
+
+            viewModel.libraryError.test {
+                assertEquals(null, awaitItem())
+
+                viewModel.createSaga(sagaName)
+
+                assertEquals(
+                    LibraryUiState.Empty(query = "", isLoading = true),
+                    state.awaitItem(),
+                )
+                assertEquals(
+                    LibraryUiState.Empty(query = "", isLoading = false),
+                    state.awaitItem(),
+                )
+                assertEquals(
+                    ErrorModel(
+                        Constants.EMPTY_VALUE,
+                        Res.string.error_database,
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+        coVerify { sagasLocalDataSource.insertSagas(any()) }
+    }
 }
