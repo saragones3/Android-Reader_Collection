@@ -17,6 +17,7 @@ import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.local.UserLocalDataSource
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
+import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
 import aragones.sergio.readercollection.data.remote.UserRemoteDataSource
 import aragones.sergio.readercollection.domain.model.Book
 import aragones.sergio.readercollection.domain.model.Books
@@ -66,6 +67,7 @@ class LibraryViewModelTest {
     private val sagasLocalDataSource: SagasLocalDataSource = mockk {
         every { getAllSagas() } returns sagasFlow
     }
+    private val sagasRemoteDataSource: SagasRemoteDataSource = mockk()
     private val userLocalDataSource: UserLocalDataSource = mockk {
         every { sortParam } returns testSortParam
         every { isSortDescending } returns testIsSortDescending
@@ -82,6 +84,8 @@ class LibraryViewModelTest {
         SagasRepositoryImpl(
             booksLocalDataSource,
             sagasLocalDataSource,
+            sagasRemoteDataSource,
+            mainDispatcherRule.testDispatcher,
         ),
         UserRepositoryImpl(
             userLocalDataSource,

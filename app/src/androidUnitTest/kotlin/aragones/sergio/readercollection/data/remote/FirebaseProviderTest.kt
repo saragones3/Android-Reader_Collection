@@ -1602,6 +1602,8 @@ class FirebaseProviderTest {
             every { documentSnapshot.getString("language") } returns book.language
             every { documentSnapshot.getString("state") } returns book.state
             every { documentSnapshot.get("priority") } returns book.priority
+            every { documentSnapshot.getString("sagaId") } returns book.sagaId
+            every { documentSnapshot.get("sagaPosition") } returns book.sagaPosition
         }
     }
 

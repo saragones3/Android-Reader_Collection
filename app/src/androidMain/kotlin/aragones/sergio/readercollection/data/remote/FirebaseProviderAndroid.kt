@@ -444,6 +444,8 @@ class FirebaseProviderAndroid(
         "language" to getString("language"),
         "state" to getString("state"),
         "priority" to get("priority"),
+        "sagaId" to getString("sagaId"),
+        "sagaPosition" to get("sagaPosition"),
     )
 
     @OptIn(ExperimentalTime::class)

@@ -461,7 +461,9 @@ extension DocumentSnapshot {
             "format" : get("format") as? String ?? NSNull(),
             "language" : get("language") as? String ?? NSNull(),
             "state" : get("state") as? String ?? NSNull(),
-            "priority" : get("priority") ?? NSNull()
+            "priority" : get("priority") ?? NSNull(),
+            "sagaId" : get("sagaId") as? String ?? NSNull(),
+            "sagaPosition" : get("sagaPosition") ?? NSNull()
         ]
     }
 }

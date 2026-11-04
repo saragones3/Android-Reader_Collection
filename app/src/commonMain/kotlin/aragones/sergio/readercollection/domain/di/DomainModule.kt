@@ -35,6 +35,8 @@ val domainModule = module {
         SagasRepositoryImpl(
             booksLocalDataSource = get(),
             sagasLocalDataSource = get(),
+            sagasRemoteDataSource = get(),
+            ioDispatcher = get(named(DispatchersName.IO)),
         )
     }
     factory<UserRepository> {

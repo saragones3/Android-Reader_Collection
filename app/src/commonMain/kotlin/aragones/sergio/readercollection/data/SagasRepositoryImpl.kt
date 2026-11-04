@@ -7,16 +7,29 @@ package aragones.sergio.readercollection.data
 
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
 import aragones.sergio.readercollection.data.local.SagasLocalDataSource
+import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
+import aragones.sergio.readercollection.data.remote.model.SagaResponse
 import aragones.sergio.readercollection.domain.SagasRepository
 import aragones.sergio.readercollection.domain.model.Saga
+import aragones.sergio.readercollection.domain.toRemoteData
 import com.aragones.sergio.util.extensions.currentTime
+import kotlin.collections.firstOrNull
+import kotlin.collections.map
+import kotlin.collections.orEmpty
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 
 class SagasRepositoryImpl(
     private val booksLocalDataSource: BooksLocalDataSource,
     private val sagasLocalDataSource: SagasLocalDataSource,
+    private val sagasRemoteDataSource: SagasRemoteDataSource,
+    private val ioDispatcher: CoroutineDispatcher,
 ) : SagasRepository {
 
     override fun getSagas(): Flow<List<Saga>> = combine(
@@ -32,6 +45,40 @@ class SagasRepositoryImpl(
         }
     }.distinctUntilChanged()
 
+    override suspend fun syncSagas(uuid: String): Result<Unit> = withContext(ioDispatcher) {
+        val remoteSagas = withTimeout(TIMEOUT) {
+            sagasRemoteDataSource.getSagas(uuid)
+        }.fold(
+            onSuccess = { it },
+            onFailure = { emptyList() },
+        )
+        val localSagas = sagasLocalDataSource.getAllSagas().firstOrNull().orEmpty()
+
+        val disabledContent = arrayListOf<SagaResponse>()
+        for (remoteSaga in remoteSagas) {
+            if (localSagas.firstOrNull { it.id == remoteSaga.id } == null) {
+                disabledContent.add(remoteSaga)
+            }
+        }
+        val currentSagas = localSagas.map {
+            it.toRemoteData()
+        }
+        withTimeout(TIMEOUT) {
+            sagasRemoteDataSource.syncSagas(
+                uuid = uuid,
+                sagasToSave = currentSagas,
+                sagasToRemove = disabledContent,
+            )
+        }.fold(
+            onSuccess = {
+                Result.success(Unit)
+            },
+            onFailure = {
+                Result.failure(it)
+            },
+        )
+    }
+
     override suspend fun createSaga(name: String): Result<Saga> = runCatching {
         val sagaId = currentTime().toString()
         val saga = Saga(id = sagaId, name = name, books = emptyList())
@@ -39,3 +86,5 @@ class SagasRepositoryImpl(
         saga
     }
 }
+
+private val TIMEOUT = 10.seconds
