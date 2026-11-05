@@ -26,6 +26,7 @@ fun LibraryView(
     onBookClick: (String) -> Unit,
     onShowAll: (String, String?, Boolean, String) -> Unit,
     onAddBook: () -> Unit,
+    onSagaClick: (String) -> Unit,
     viewModel: LibraryViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -59,6 +60,7 @@ fun LibraryView(
             },
             onBookStateChange = viewModel::setBook,
             onAddBook = onAddBook,
+            onSagaClick = onSagaClick,
             onCreateSagaClick = {
                 viewModel.showSagaNameDialog(Res.string.new_saga)
             },

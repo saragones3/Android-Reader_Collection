@@ -123,6 +123,31 @@
         <item>Portugués</item>
     </string-array>
 
+    //SAGA DETAILS
+    <string name="edit_saga">Editar saga</string>
+    <string name="delete_saga">Eliminar saga</string>
+    <string name="literary_saga_label">Saga literaria</string>
+    <string name="edit_name">Editar nombre</string>
+    <string name="saga_name">Nombre de la saga</string>
+    <plurals name="volumes_assigned">
+        <item quantity="one">%1$d volúmen asignado</item>
+        <item quantity="other">%1$d volúmenes asignados</item>
+    </plurals>
+    <string name="saga_progress_format">Progreso: %1$d de %2$d leídos (%3$d%)</string>
+    <string name="saga_info_text">Los libros añadidos quedan asociados en exclusiva a esta saga. Al desvincular o eliminar la saga, los ejemplares permanecerán en tu biblioteca general intactos con todas sus notas y lecturas.</string>
+    <string name="reading_order">Orden de lectura</string>
+    <plurals name="volumes_count">
+        <item quantity="one">%1$d tomo</item>
+        <item quantity="other">%1$d tomos</item>
+    </plurals>
+    <string name="saga_order">#%1$d · %2$s entrega</string>
+    <string name="author_and_pages">%1$s · %2$d págs.</string>
+    <string name="reorder">Reordenar</string>
+    <string name="unlink_book">Desvincular</string>
+    <string name="no_books_in_saga_title">Esta saga aún no contiene libros</string>
+    <string name="no_books_in_saga_text">Comienza vinculando el primer volumen de la saga para organizar la cronología.</string>
+    <string name="add_book_to_saga">Añadir libro a la saga</string>
+
     //CHANGE COVER
     <string name="change_cover">Cambiar Portada</string>
     <string name="add_valid_url">Añade una URL válida</string>
@@ -290,5 +315,18 @@
     <string name="connection_lost">Conexión perdida</string>
     <string name="connection_lost_description">No se ha podido acceder al catálogo externo. Por favor, comprueba tu conexión a internet e inténtalo de nuevo.</string>
     <string name="retry_search">Reintentar búsqueda</string>
+
+    //NUMBERS
+    <string name="ordinal_first">Primera</string>
+    <string name="ordinal_second">Segunda</string>
+    <string name="ordinal_third">Tercera</string>
+    <string name="ordinal_fourth">Cuarta</string>
+    <string name="ordinal_fifth">Quinta</string>
+    <string name="ordinal_sixth">Sexta</string>
+    <string name="ordinal_seventh">Séptima</string>
+    <string name="ordinal_eighth">Octava</string>
+    <string name="ordinal_ninth">Novena</string>
+    <string name="ordinal_tenth">Décima</string>
+    <string name="ordinal_else">%1$dª</string>
 
 </resources>

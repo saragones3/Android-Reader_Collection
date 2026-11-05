@@ -1,0 +1,106 @@
+/*
+ * Copyright (c) 2026 Sergio Aragonés. All rights reserved.
+ * Created by Sergio Aragonés on 5/11/2026
+ */
+
+package aragones.sergio.readercollection.presentation.sagadetail
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.navigation.toRoute
+import aragones.sergio.readercollection.domain.SagasRepository
+import aragones.sergio.readercollection.domain.model.Book
+import aragones.sergio.readercollection.domain.model.Saga
+import aragones.sergio.readercollection.presentation.navigation.Route
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.jetbrains.compose.resources.StringResource
+import reader_collection.app.generated.resources.Res
+import reader_collection.app.generated.resources.ordinal_eighth
+import reader_collection.app.generated.resources.ordinal_else
+import reader_collection.app.generated.resources.ordinal_fifth
+import reader_collection.app.generated.resources.ordinal_first
+import reader_collection.app.generated.resources.ordinal_fourth
+import reader_collection.app.generated.resources.ordinal_ninth
+import reader_collection.app.generated.resources.ordinal_second
+import reader_collection.app.generated.resources.ordinal_seventh
+import reader_collection.app.generated.resources.ordinal_sixth
+import reader_collection.app.generated.resources.ordinal_tenth
+import reader_collection.app.generated.resources.ordinal_third
+
+class SagaDetailViewModel(
+    state: SavedStateHandle,
+    private val sagasRepository: SagasRepository,
+) : ViewModel() {
+
+    //region Private properties
+    private val params = state.toRoute<Route.SagaDetail>()
+    private lateinit var originalSaga: Saga
+    //endregion
+
+    //region Public properties
+    val state: StateFlow<SagaDetailUiState>
+        field = MutableStateFlow(SagaDetailUiState())
+    //endregion
+
+    //region Lifecycle methods
+    fun onCreate() {
+        fetchSaga()
+    }
+    //endregion
+
+    //region Public methods
+    fun fetchSaga() {
+    }
+    //endregion
+
+    //region Private methods
+    private fun Saga.toUi(): SagaUi {
+        val authors = books
+            .mapNotNull { it.authors }
+            .flatten()
+            .distinct()
+        return SagaUi(
+            id = id,
+            name = name,
+            author = authors.joinToString(separator = ", "),
+            books = BooksUi(books.map { it.toUi() }.sortedBy { it.sagaPosition.cardinal }),
+        )
+    }
+
+    private fun Book.toUi(): BookUi = BookUi(
+        id = id,
+        title = title,
+        author = authorsToString(),
+        pageCount = pageCount,
+        thumbnail = thumbnail,
+        state = state,
+        sagaPosition = BookUi.Position(sagaPosition, getOrdinalString(sagaPosition)),
+    )
+
+    private fun SagaUi.toDomain(original: Saga): Saga = original.copy(
+        name = this.name,
+        books = this.books.books.map { bookUi ->
+            bookUi.toDomain(original.books.first { it.id == bookUi.id })
+        },
+    )
+
+    private fun BookUi.toDomain(original: Book): Book = original.copy(
+        sagaPosition = this.sagaPosition.cardinal,
+    )
+
+    private fun getOrdinalString(position: Int): StringResource = when (position) {
+        1 -> Res.string.ordinal_first
+        2 -> Res.string.ordinal_second
+        3 -> Res.string.ordinal_third
+        4 -> Res.string.ordinal_fourth
+        5 -> Res.string.ordinal_fifth
+        6 -> Res.string.ordinal_sixth
+        7 -> Res.string.ordinal_seventh
+        8 -> Res.string.ordinal_eighth
+        9 -> Res.string.ordinal_ninth
+        10 -> Res.string.ordinal_tenth
+        else -> Res.string.ordinal_else
+    }
+    //endregion
+}

@@ -54,6 +54,7 @@ import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -455,6 +456,51 @@ fun CustomOutlinedInputChip(
 }
 
 @Composable
+fun CustomChip(
+    title: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+    backgroundColor: Color = MaterialTheme.colorScheme.secondary,
+    typography: TextStyle = MaterialTheme.typography.labelSmallEmphasized,
+    startIcon: AccessibilityPainter? = null,
+    endIcon: AccessibilityPainter? = null,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.small,
+        color = backgroundColor,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            startIcon?.let {
+                Icon(
+                    painter = it.painter,
+                    contentDescription = it.contentDescription,
+                    tint = color,
+                    modifier = Modifier.size(12.dp),
+                )
+            }
+            Text(
+                text = title,
+                style = typography,
+                color = color,
+            )
+            endIcon?.let {
+                Icon(
+                    painter = it.painter,
+                    contentDescription = it.contentDescription,
+                    tint = color,
+                    modifier = Modifier.size(12.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun CustomCard(
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
@@ -504,11 +550,12 @@ fun SecondaryCustomCard(
 fun EmptyStateCard(
     subtitle: String,
     modifier: Modifier = Modifier,
+    title: String = stringResource(Res.string.library_ready_title),
     action: StateCardData.Action? = null,
 ) {
     StateCard(
         data = StateCardData.Empty(
-            title = stringResource(Res.string.library_ready_title),
+            title = title,
             subtitle = AnnotatedString(subtitle),
             action = action,
         ),
@@ -879,6 +926,17 @@ private fun CustomOutlinedInputChipPreview() {
             text = "Value",
             endIcon = rememberVectorPainter(Icons.Default.KeyboardArrowDown)
                 .withDescription(null),
+        )
+    }
+}
+
+@CustomPreviewLightDark
+@Composable
+private fun CustomChipPreview() {
+    ReaderCollectionTheme {
+        CustomChip(
+            title = "Value",
+            backgroundColor = LightRoseBud,
         )
     }
 }

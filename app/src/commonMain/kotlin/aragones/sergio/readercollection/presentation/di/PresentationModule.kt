@@ -16,6 +16,7 @@ import aragones.sergio.readercollection.presentation.landing.LandingViewModel
 import aragones.sergio.readercollection.presentation.library.LibraryViewModel
 import aragones.sergio.readercollection.presentation.login.LoginViewModel
 import aragones.sergio.readercollection.presentation.register.RegisterViewModel
+import aragones.sergio.readercollection.presentation.sagadetail.SagaDetailViewModel
 import aragones.sergio.readercollection.presentation.search.SearchViewModel
 import aragones.sergio.readercollection.presentation.settings.SettingsViewModel
 import aragones.sergio.readercollection.presentation.statistics.StatisticsViewModel
@@ -35,6 +36,7 @@ val presentationModule = module {
     viewModelOf(::LibraryViewModel)
     viewModelOf(::LoginViewModel)
     viewModelOf(::RegisterViewModel)
+    viewModelOf(::SagaDetailViewModel)
     viewModelOf(::SearchViewModel)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::StatisticsViewModel)

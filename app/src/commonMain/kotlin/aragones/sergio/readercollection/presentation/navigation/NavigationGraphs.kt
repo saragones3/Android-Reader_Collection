@@ -19,6 +19,7 @@ import aragones.sergio.readercollection.presentation.friends.FriendsView
 import aragones.sergio.readercollection.presentation.library.LibraryView
 import aragones.sergio.readercollection.presentation.login.LoginView
 import aragones.sergio.readercollection.presentation.register.RegisterView
+import aragones.sergio.readercollection.presentation.sagadetail.SagaDetailView
 import aragones.sergio.readercollection.presentation.search.SearchView
 import aragones.sergio.readercollection.presentation.settings.SettingsOption
 import aragones.sergio.readercollection.presentation.settings.SettingsView
@@ -82,6 +83,9 @@ fun NavGraphBuilder.booksGraph(navController: NavHostController) {
                 },
                 onAddBook = {
                     navController.navigate(Route.Search)
+                },
+                onSagaClick = { sagaId ->
+                    navController.navigate(Route.SagaDetail(sagaId))
                 },
             )
         }
@@ -152,6 +156,21 @@ fun NavGraphBuilder.booksGraph(navController: NavHostController) {
                     )
                     navController.popBackStack()
                 },
+            )
+        }
+        composable<Route.SagaDetail>(
+            enterTransition = { slideIntoContainer() },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { slideOutOfContainer() },
+        ) {
+            SagaDetailView(
+                onBack = {
+                    navController.navigateUp()
+                },
+                onBookClick = { bookId ->
+                    navController.navigate(Route.BookDetail(bookId))
+                },
+                onAddBookClick = {},
             )
         }
     }

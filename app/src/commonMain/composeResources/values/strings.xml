@@ -127,6 +127,31 @@
         <item>Portuguese</item>
     </string-array>
 
+    //SAGA DETAILS
+    <string name="edit_saga">Edit saga</string>
+    <string name="delete_saga">Delete saga</string>
+    <string name="literary_saga_label">Literary saga</string>
+    <string name="edit_name">Edit name</string>
+    <string name="saga_name">Saga name</string>
+    <plurals name="volumes_assigned">
+        <item quantity="one">%1$d assigned volume</item>
+        <item quantity="other">%1$d assigned volumes</item>
+    </plurals>
+    <string name="saga_progress_format">Progress: %1$d of %2$d read (%3$d%)</string>
+    <string name="saga_info_text">Books added here are exclusively associated to his saga. By unlinking o removing this saga, books will remain safe in your library with all their notes and data.</string>
+    <string name="reading_order">Reading order</string>
+    <plurals name="volumes_count">
+        <item quantity="one">%1$d volume</item>
+        <item quantity="other">%1$d volumes</item>
+    </plurals>
+    <string name="saga_order">#%1$d · %2$s installment</string>
+    <string name="author_and_pages">%1$s · %2$d pages</string>
+    <string name="reorder">Reorder</string>
+    <string name="unlink_book">Unlink</string>
+    <string name="no_books_in_saga_title">This saga has no books yet</string>
+    <string name="no_books_in_saga_text">Start by linking the first volume of the saga to establish the timeline.</string>
+    <string name="add_book_to_saga">Add book to saga</string>
+
     //CHANGE COVER
     <string name="change_cover">Change Cover</string>
     <string name="add_valid_url">Add a valid URL</string>
@@ -303,5 +328,18 @@
     <string name="connection_lost">Connection Lost</string>
     <string name="connection_lost_description">Unable to reach the external catalog. Please check your network connection and try the search again.</string>
     <string name="retry_search">Retry Search</string>
+
+    //NUMBERS
+    <string name="ordinal_first">First</string>
+    <string name="ordinal_second">Second</string>
+    <string name="ordinal_third">Third</string>
+    <string name="ordinal_fourth">Fourth</string>
+    <string name="ordinal_fifth">Fifth</string>
+    <string name="ordinal_sixth">Sixth</string>
+    <string name="ordinal_seventh">Seventh</string>
+    <string name="ordinal_eighth">Eighth</string>
+    <string name="ordinal_ninth">Ninth</string>
+    <string name="ordinal_tenth">Tenth</string>
+    <string name="ordinal_else">%1$dth</string>
 
 </resources>

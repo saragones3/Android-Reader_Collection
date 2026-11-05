@@ -123,6 +123,7 @@ fun LibraryScreen(
     onSwitchToRight: (Int) -> Unit,
     onBookStateChange: (Book) -> Unit,
     onAddBook: () -> Unit,
+    onSagaClick: (String) -> Unit,
     onCreateSagaClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -141,6 +142,7 @@ fun LibraryScreen(
                 onSwitchToLeft = onSwitchToLeft,
                 onSwitchToRight = onSwitchToRight,
                 onAddBook = onAddBook,
+                onSagaClick = onSagaClick,
                 onCreateSagaClick = onCreateSagaClick,
             )
         }
@@ -167,6 +169,7 @@ private fun LibraryScreenContent(
     onSwitchToLeft: (Int) -> Unit,
     onSwitchToRight: (Int) -> Unit,
     onAddBook: () -> Unit,
+    onSagaClick: (String) -> Unit,
     onCreateSagaClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -220,6 +223,7 @@ private fun LibraryScreenContent(
                 onShowAll = onShowAll,
                 onSwitchToLeft = onSwitchToLeft,
                 onSwitchToRight = onSwitchToRight,
+                onSagaClick = onSagaClick,
                 onCreateSagaClick = onCreateSagaClick,
                 modifier = Modifier.fillMaxSize().semantics {
                     liveRegion = LiveRegionMode.Polite
@@ -269,6 +273,7 @@ private fun LibraryComponent(
     onShowAll: (String) -> Unit,
     onSwitchToLeft: (Int) -> Unit,
     onSwitchToRight: (Int) -> Unit,
+    onSagaClick: (String) -> Unit,
     onCreateSagaClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -322,7 +327,7 @@ private fun LibraryComponent(
         )
         SagasSection(
             sagas = sagas,
-            onSagaClick = {},
+            onSagaClick = onSagaClick,
             onBookClick = onBookClick,
             onCreateSagaClick = onCreateSagaClick,
         )
@@ -656,6 +661,7 @@ fun LibraryScreenPreview(
             onSwitchToRight = {},
             onBookStateChange = {},
             onAddBook = {},
+            onSagaClick = {},
             onCreateSagaClick = {},
             modifier = Modifier.background(MaterialTheme.colorScheme.background),
         )
