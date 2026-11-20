@@ -40,6 +40,10 @@ class FirestoreBooksDataSource(
         books.filter { it.state == BookState.READ }
     }
 
+    override fun getBooksBySaga(sagaId: String): Flow<List<Book>> = getAllBooks().map { books ->
+        books.filter { it.sagaId == sagaId }
+    }
+
     override suspend fun importDataFrom(books: List<Book>) {
         try {
             val uuid = preferences.credentials.uuid

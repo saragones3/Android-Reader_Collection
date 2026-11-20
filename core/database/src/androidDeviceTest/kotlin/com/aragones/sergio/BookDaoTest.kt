@@ -278,6 +278,44 @@ class BookDaoTest {
         assertEquals(null, fetchedBook)
     }
 
+    @Named(
+        """
+        GIVEN multiple books with different sagas saved
+        WHEN getBooksBySaga is invoked
+        THEN return books for the given saga
+    """,
+    )
+    @Test
+    fun testGetBooksBySaga() = runTest {
+        val book1 = book.copy(id = "1", sagaId = "saga1")
+        val book2 = book.copy(id = "2", sagaId = "saga2")
+        val book3 = book.copy(id = "3", sagaId = "saga1")
+        val book4 = book.copy(id = "4")
+        insertInDatabase(listOf(book1, book2, book3, book4))
+
+        val books = bookDao.getBooksBySaga("saga1").first().sortedBy { it.id }
+
+        assertEquals(listOf(book1, book3), books)
+    }
+
+    @Named(
+        """
+        GIVEN multiple books saved but none for the saga
+        WHEN getBooksBySaga is invoked
+        THEN return none
+    """,
+    )
+    @Test
+    fun testGetNoBooksBySaga() = runTest {
+        val book1 = book.copy(id = "1", sagaId = "saga1")
+        val book2 = book.copy(id = "2", sagaId = "saga2")
+        insertInDatabase(listOf(book1, book2))
+
+        val books = bookDao.getBooksBySaga("saga3").first()
+
+        assertEquals(listOf(), books)
+    }
+
     private fun insertInDatabase(books: List<Book>) {
         books.forEach {
             databaseHelper.writableDatabase.execSQL(

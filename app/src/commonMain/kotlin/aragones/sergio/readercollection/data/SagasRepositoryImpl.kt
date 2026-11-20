@@ -46,6 +46,17 @@ class SagasRepositoryImpl(
         }
     }.distinctUntilChanged()
 
+    override fun getSaga(sagaId: String): Flow<Saga?> = combine(
+        sagasLocalDataSource.getSaga(sagaId),
+        booksLocalDataSource.getBooksBySaga(sagaId),
+    ) { saga, books ->
+        saga?.copy(
+            books = books
+                .filter { it.sagaId == saga.id }
+                .sortedBy { it.sagaPosition },
+        )
+    }.distinctUntilChanged()
+
     override suspend fun loadSagas(uuid: String): Result<Unit> = withContext(ioDispatcher) {
         withTimeout(TIMEOUT) {
             sagasRemoteDataSource.getSagas(uuid)

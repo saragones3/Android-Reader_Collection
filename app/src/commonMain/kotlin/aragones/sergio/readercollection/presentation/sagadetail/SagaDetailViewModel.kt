@@ -7,6 +7,7 @@ package aragones.sergio.readercollection.presentation.sagadetail
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import aragones.sergio.readercollection.domain.SagasRepository
 import aragones.sergio.readercollection.domain.model.Book
@@ -14,6 +15,11 @@ import aragones.sergio.readercollection.domain.model.Saga
 import aragones.sergio.readercollection.presentation.navigation.Route
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import reader_collection.app.generated.resources.Res
 import reader_collection.app.generated.resources.ordinal_eighth
@@ -50,7 +56,20 @@ class SagaDetailViewModel(
     //endregion
 
     //region Public methods
-    fun fetchSaga() {
+    fun fetchSaga() = viewModelScope.launch {
+        state.update { it.copy(isLoading = true) }
+        sagasRepository
+            .getSaga(params.sagaId)
+            .filterNotNull()
+            .onEach { saga ->
+                state.update {
+                    originalSaga = saga
+                    it.copy(
+                        saga = saga.toUi(),
+                        isLoading = false,
+                    )
+                }
+            }.launchIn(viewModelScope)
     }
     //endregion
 

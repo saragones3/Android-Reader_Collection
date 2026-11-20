@@ -8,22 +8,45 @@
 package aragones.sergio.readercollection.presentation
 
 import androidx.lifecycle.SavedStateHandle
+import app.cash.turbine.test
 import aragones.sergio.readercollection.data.SagasRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
 import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
 import aragones.sergio.readercollection.domain.model.Book
 import aragones.sergio.readercollection.domain.model.Saga
+import aragones.sergio.readercollection.presentation.sagadetail.BookUi
+import aragones.sergio.readercollection.presentation.sagadetail.BookUi.Position
+import aragones.sergio.readercollection.presentation.sagadetail.BooksUi
+import aragones.sergio.readercollection.presentation.sagadetail.SagaDetailUiState
 import aragones.sergio.readercollection.presentation.sagadetail.SagaDetailViewModel
+import aragones.sergio.readercollection.presentation.sagadetail.SagaUi
 import aragones.sergio.readercollection.presentation.utils.MainDispatcherRule
 import io.mockk.Runs
+import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
+import io.mockk.verify
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import reader_collection.app.generated.resources.Res
+import reader_collection.app.generated.resources.ordinal_eighth
+import reader_collection.app.generated.resources.ordinal_else
+import reader_collection.app.generated.resources.ordinal_fifth
+import reader_collection.app.generated.resources.ordinal_first
+import reader_collection.app.generated.resources.ordinal_fourth
+import reader_collection.app.generated.resources.ordinal_ninth
+import reader_collection.app.generated.resources.ordinal_second
+import reader_collection.app.generated.resources.ordinal_seventh
+import reader_collection.app.generated.resources.ordinal_sixth
+import reader_collection.app.generated.resources.ordinal_tenth
+import reader_collection.app.generated.resources.ordinal_third
 
 @RunWith(RobolectricTestRunner::class)
 class SagaDetailViewModelTest {
@@ -54,4 +77,233 @@ class SagaDetailViewModelTest {
             mainDispatcherRule.testDispatcher,
         ),
     )
+
+    @Test
+    fun `WHEN onCreate THEN fetchSaga is called`() = runTest {
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        sagaFlow.emit(saga)
+        booksFlow.emit(emptyList())
+
+        viewModel.state.test {
+            assertEquals(SagaDetailUiState(), awaitItem())
+
+            viewModel.onCreate()
+
+            assertEquals(SagaDetailUiState(isLoading = true), awaitItem())
+            assertEquals(
+                SagaDetailUiState(
+                    saga = SagaUi(
+                        id = testSagaId,
+                        name = "Harry Potter",
+                        author = "",
+                        books = BooksUi(),
+                    ),
+                    isLoading = false,
+                ),
+                awaitItem(),
+            )
+        }
+        verify { sagasLocalDataSource.getSaga(testSagaId) }
+        verify { booksLocalDataSource.getBooksBySaga(testSagaId) }
+        confirmVerified(
+            sagasLocalDataSource,
+            booksLocalDataSource,
+        )
+    }
+
+    @Test
+    fun `GIVEN saga WHEN fetchSaga THEN getSaga is called and state is updated`() = runTest {
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        sagaFlow.emit(saga)
+        val generalBook = Book("").copy(
+            authors = listOf("J.K. Rowling"),
+            sagaId = testSagaId,
+        )
+        val book1 = generalBook.copy(
+            id = "1",
+            title = "Book 1",
+            sagaPosition = 1,
+        )
+        val book2 = generalBook.copy(
+            id = "2",
+            title = "Book 2",
+            sagaPosition = 2,
+        )
+        val book3 = generalBook.copy(
+            id = "3",
+            title = "Book 3",
+            sagaPosition = 3,
+        )
+        val book4 = generalBook.copy(
+            id = "4",
+            title = "Book 4",
+            sagaPosition = 4,
+        )
+        val book5 = generalBook.copy(
+            id = "5",
+            title = "Book 5",
+            sagaPosition = 5,
+        )
+        val book6 = generalBook.copy(
+            id = "6",
+            title = "Book 6",
+            sagaPosition = 6,
+        )
+        val book7 = generalBook.copy(
+            id = "7",
+            title = "Book 7",
+            sagaPosition = 7,
+        )
+        val book8 = generalBook.copy(
+            id = "8",
+            title = "Book 8",
+            sagaPosition = 8,
+        )
+        val book9 = generalBook.copy(
+            id = "9",
+            title = "Book 9",
+            sagaPosition = 9,
+        )
+        val book10 = generalBook.copy(
+            id = "10",
+            title = "Book 10",
+            sagaPosition = 10,
+        )
+        val book11 = generalBook.copy(
+            id = "11",
+            title = "Book 11",
+            sagaPosition = 11,
+        )
+        booksFlow.emit(
+            listOf(book2, book10, book3, book7, book5, book1, book4, book8, book6, book11, book9),
+        )
+
+        viewModel.state.test {
+            assertEquals(SagaDetailUiState(), awaitItem())
+
+            viewModel.fetchSaga()
+
+            assertEquals(SagaDetailUiState(isLoading = true), awaitItem())
+            assertEquals(
+                SagaDetailUiState(
+                    saga = SagaUi(
+                        id = testSagaId,
+                        name = "Harry Potter",
+                        author = "J.K. Rowling",
+                        books = BooksUi(
+                            listOf(
+                                BookUi(
+                                    id = "1",
+                                    title = "Book 1",
+                                    author = "J.K. Rowling",
+                                    pageCount = 0,
+                                    sagaPosition = Position(1, Res.string.ordinal_first),
+                                ),
+                                BookUi(
+                                    id = "2",
+                                    title = "Book 2",
+                                    author = "J.K. Rowling",
+                                    pageCount = 0,
+                                    sagaPosition = Position(2, Res.string.ordinal_second),
+                                ),
+                                BookUi(
+                                    id = "3",
+                                    title = "Book 3",
+                                    author = "J.K. Rowling",
+                                    pageCount = 0,
+                                    sagaPosition = Position(3, Res.string.ordinal_third),
+                                ),
+                                BookUi(
+                                    id = "4",
+                                    title = "Book 4",
+                                    author = "J.K. Rowling",
+                                    pageCount = 0,
+                                    sagaPosition = Position(4, Res.string.ordinal_fourth),
+                                ),
+                                BookUi(
+                                    id = "5",
+                                    title = "Book 5",
+                                    author = "J.K. Rowling",
+                                    pageCount = 0,
+                                    sagaPosition = Position(5, Res.string.ordinal_fifth),
+                                ),
+                                BookUi(
+                                    id = "6",
+                                    title = "Book 6",
+                                    author = "J.K. Rowling",
+                                    pageCount = 0,
+                                    sagaPosition = Position(6, Res.string.ordinal_sixth),
+                                ),
+                                BookUi(
+                                    id = "7",
+                                    title = "Book 7",
+                                    author = "J.K. Rowling",
+                                    pageCount = 0,
+                                    sagaPosition = Position(7, Res.string.ordinal_seventh),
+                                ),
+                                BookUi(
+                                    id = "8",
+                                    title = "Book 8",
+                                    author = "J.K. Rowling",
+                                    pageCount = 0,
+                                    sagaPosition = Position(8, Res.string.ordinal_eighth),
+                                ),
+                                BookUi(
+                                    id = "9",
+                                    title = "Book 9",
+                                    author = "J.K. Rowling",
+                                    pageCount = 0,
+                                    sagaPosition = Position(9, Res.string.ordinal_ninth),
+                                ),
+                                BookUi(
+                                    id = "10",
+                                    title = "Book 10",
+                                    author = "J.K. Rowling",
+                                    pageCount = 0,
+                                    sagaPosition = Position(10, Res.string.ordinal_tenth),
+                                ),
+                                BookUi(
+                                    id = "11",
+                                    title = "Book 11",
+                                    author = "J.K. Rowling",
+                                    pageCount = 0,
+                                    sagaPosition = Position(11, Res.string.ordinal_else),
+                                ),
+                            ),
+                        ),
+                    ),
+                    isLoading = false,
+                ),
+                awaitItem(),
+            )
+        }
+        verify { sagasLocalDataSource.getSaga(testSagaId) }
+        verify { booksLocalDataSource.getBooksBySaga(testSagaId) }
+        confirmVerified(
+            sagasLocalDataSource,
+            booksLocalDataSource,
+        )
+    }
+
+    @Test
+    fun `GIVEN no saga WHEN fetchSaga THEN getSaga is called and state is not updated`() = runTest {
+        sagaFlow.emit(null)
+        booksFlow.emit(emptyList())
+
+        viewModel.state.test {
+            assertEquals(SagaDetailUiState(), awaitItem())
+
+            viewModel.fetchSaga()
+
+            assertEquals(SagaDetailUiState(isLoading = true), awaitItem())
+            testScheduler.advanceUntilIdle()
+            expectNoEvents()
+        }
+        verify { sagasLocalDataSource.getSaga(testSagaId) }
+        verify { booksLocalDataSource.getBooksBySaga(testSagaId) }
+        confirmVerified(
+            sagasLocalDataSource,
+            booksLocalDataSource,
+        )
+    }
 }
