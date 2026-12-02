@@ -71,6 +71,31 @@ class SagaDetailViewModel(
                 }
             }.launchIn(viewModelScope)
     }
+
+    fun enableEdition() {
+        state.update { it.copy(isEditing = true) }
+    }
+
+    fun cancelEdition() {
+        state.update { currentState ->
+            currentState.copy(
+                saga = currentState.saga.copy(
+                    name = originalSaga.name,
+                    books = BooksUi(
+                        originalSaga
+                            .toUi()
+                            .books.books
+                            .sortedBy { it.sagaPosition.cardinal },
+                    ),
+                ),
+                isEditing = false,
+            )
+        }
+    }
+
+    fun setSagaName(name: String) {
+        state.update { it.copy(saga = it.saga.copy(name = name)) }
+    }
     //endregion
 
     //region Private methods

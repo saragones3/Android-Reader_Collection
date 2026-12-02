@@ -306,4 +306,57 @@ class SagaDetailViewModelTest {
             booksLocalDataSource,
         )
     }
+
+    @Test
+    fun `WHEN enableEdition THEN state is updated with edition true`() = runTest {
+        viewModel.state.test {
+            assertEquals(SagaDetailUiState(), awaitItem())
+
+            viewModel.enableEdition()
+
+            assertEquals(SagaDetailUiState(isEditing = true), awaitItem())
+        }
+    }
+
+    @Test
+    fun `WHEN cancelEdition THEN state is updated with edition false`() = runTest {
+        val saga = Saga(testSagaId, "", emptyList())
+        sagaFlow.emit(saga)
+        booksFlow.emit(emptyList())
+
+        viewModel.fetchSaga()
+        testScheduler.advanceUntilIdle()
+        viewModel.enableEdition()
+
+        viewModel.state.test {
+            assertEquals(
+                SagaDetailUiState(
+                    saga = SagaUi(id = testSagaId),
+                    isEditing = true,
+                ),
+                awaitItem(),
+            )
+
+            viewModel.cancelEdition()
+
+            assertEquals(
+                SagaDetailUiState(
+                    saga = SagaUi(id = testSagaId),
+                    isEditing = false,
+                ),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `GIVEN name WHEN setSagaName THEN state is updated with name`() = runTest {
+        viewModel.state.test {
+            assertEquals(SagaDetailUiState(), awaitItem())
+
+            viewModel.setSagaName("New name")
+
+            assertEquals(SagaDetailUiState(SagaUi(name = "New name")), awaitItem())
+        }
+    }
 }
