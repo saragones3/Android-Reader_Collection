@@ -126,6 +126,8 @@
     //SAGA DETAILS
     <string name="edit_saga">Editar saga</string>
     <string name="delete_saga">Eliminar saga</string>
+    <string name="delete_saga_name">Borrando \u00AB%1$s\u00BB</string>
+    <string name="books_will_not_be_deleted_alert">Los libros permanecerán en tu biblioteca general intactos con todas sus notas y lecturas</string>
     <string name="literary_saga_label">Saga literaria</string>
     <string name="edit_name">Editar nombre</string>
     <string name="saga_name">Nombre de la saga</string>
@@ -248,6 +250,7 @@
     <string name="sync_confirmation">¿Estás seguro/a de que quieres sincronizar la app? Si lo haces, sobrescribirás lo que hayas guardado desde otro dispositivo con la información almacenada aquí.</string>
     <string name="enter_valid_url">Introduce un enlace válido</string>
     <string name="user_remove_confirmation">¿Estás seguro de que quieres borrar este amigo?</string>
+    <string name="saga_remove_confirmation">¿Estás seguro de que quieres eliminar esta saga?</string>
 
     //ERRORS
     <string name="error_server">Hubo un error con tu petición. Por favor, inténtalo otra vez.</string>

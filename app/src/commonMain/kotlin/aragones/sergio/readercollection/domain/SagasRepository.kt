@@ -15,5 +15,6 @@ interface SagasRepository {
     suspend fun syncSagas(uuid: String): Result<Unit>
     suspend fun createSaga(name: String): Result<Saga>
     suspend fun updateSaga(saga: Saga): Result<Saga>
+    suspend fun deleteSaga(sagaId: String): Result<Unit>
     suspend fun resetTable(): Result<Unit>
 }

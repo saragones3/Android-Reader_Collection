@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -64,7 +65,13 @@ import reader_collection.app.generated.resources.sorting_param_values
 import reader_collection.app.generated.resources.sync_title
 
 @Composable
-fun ConfirmationAlertDialog(textId: StringResource?, onCancel: () -> Unit, onAccept: () -> Unit) {
+fun ConfirmationAlertDialog(
+    textId: StringResource?,
+    onCancel: () -> Unit,
+    onAccept: () -> Unit,
+    title: String? = null,
+    bottomContent: (@Composable () -> Unit)? = null,
+) {
     if (textId != null) {
         Dialog(
             onDismissRequest = onCancel,
@@ -84,10 +91,23 @@ fun ConfirmationAlertDialog(textId: StringResource?, onCancel: () -> Unit, onAcc
                         .padding(horizontal = 12.dp),
                 ) {
                     Spacer(Modifier.height(24.dp))
+                    title?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.titleLargeEmphasized,
+                            color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
                     TextMessageAlertDialog(
                         text = stringResource(textId),
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
+                    Column(modifier = Modifier.padding(horizontal = 12.dp)) {
+                        bottomContent?.invoke()
+                    }
                     Row(modifier = Modifier.align(Alignment.End)) {
                         TextButtonAlertDialog(
                             text = stringResource(Res.string.cancel),

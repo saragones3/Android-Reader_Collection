@@ -23,6 +23,7 @@ import aragones.sergio.readercollection.presentation.sagadetail.SagaDetailUiStat
 import aragones.sergio.readercollection.presentation.sagadetail.SagaDetailViewModel
 import aragones.sergio.readercollection.presentation.sagadetail.SagaUi
 import aragones.sergio.readercollection.presentation.utils.MainDispatcherRule
+import com.aragones.sergio.util.Constants
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -34,6 +35,7 @@ import io.mockk.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -506,6 +508,139 @@ class SagaDetailViewModelTest {
             sagasLocalDataSource,
             booksLocalDataSource,
         )
+    }
+
+    @Test
+    fun `GIVEN existent saga with books and success response WHEN deleteSaga THEN saga is removed from books and isSagaDeleted is updated to true`() =
+        runTest {
+            val book1 = Book("1").copy(sagaId = testSagaId, sagaPosition = 1)
+            val book2 = Book("2")
+            val book3 = Book("3").copy(sagaId = testSagaId, sagaPosition = 2)
+            val deletedSaga = Saga(testSagaId, "Harry Potter", emptyList())
+            sagaFlow.emit(deletedSaga)
+            coEvery {
+                booksLocalDataSource.getAllBooks()
+            } returns flowOf(listOf(book1, book2, book3))
+            coEvery {
+                booksLocalDataSource.updateBooks(any())
+            } just Runs
+            coEvery {
+                sagasLocalDataSource.deleteSagas(any())
+            } just Runs
+
+            viewModel.isSagaDeleted.test {
+                assertEquals(false, awaitItem())
+
+                viewModel.deleteSaga()
+
+                assertEquals(true, awaitItem())
+            }
+            coVerify { sagasLocalDataSource.getSaga(testSagaId) }
+            coVerify { booksLocalDataSource.getAllBooks() }
+            coVerify {
+                booksLocalDataSource.updateBooks(
+                    listOf(
+                        book1.copy(sagaId = null, sagaPosition = -1),
+                        book3.copy(sagaId = null, sagaPosition = -1),
+                    ),
+                )
+            }
+            coVerify { sagasLocalDataSource.deleteSagas(listOf(deletedSaga)) }
+            confirmVerified(booksLocalDataSource, sagasLocalDataSource)
+        }
+
+    @Test
+    fun `GIVEN existent saga without books and success response WHEN deleteSaga THEN isSagaDeleted is updated to true`() =
+        runTest {
+            val deletedSaga = Saga(testSagaId, "Harry Potter", emptyList())
+            sagaFlow.emit(deletedSaga)
+            coEvery {
+                booksLocalDataSource.getAllBooks()
+            } returns flowOf(emptyList())
+            coEvery {
+                sagasLocalDataSource.deleteSagas(any())
+            } just Runs
+
+            viewModel.isSagaDeleted.test {
+                assertEquals(false, awaitItem())
+
+                viewModel.deleteSaga()
+
+                assertEquals(true, awaitItem())
+            }
+            coVerify { sagasLocalDataSource.getSaga(testSagaId) }
+            coVerify { booksLocalDataSource.getAllBooks() }
+            coVerify(exactly = 0) { booksLocalDataSource.updateBooks(any()) }
+            coVerify { sagasLocalDataSource.deleteSagas(listOf(deletedSaga)) }
+            confirmVerified(booksLocalDataSource, sagasLocalDataSource)
+        }
+
+    @Test
+    fun `GIVEN non existent saga and success response WHEN deleteSaga THEN isSagaDeleted is updated to true`() =
+        runTest {
+            coEvery {
+                sagasLocalDataSource.getSaga(any())
+            } returns flowOf(null)
+
+            viewModel.isSagaDeleted.test {
+                assertEquals(false, awaitItem())
+
+                viewModel.deleteSaga()
+
+                assertEquals(true, awaitItem())
+            }
+            coVerify { sagasLocalDataSource.getSaga(testSagaId) }
+            coVerify(exactly = 0) { booksLocalDataSource.getAllBooks() }
+            coVerify(exactly = 0) { sagasLocalDataSource.deleteSagas(any()) }
+            confirmVerified(booksLocalDataSource, sagasLocalDataSource)
+        }
+
+    @Test
+    fun `GIVEN failure response WHEN deleteSaga THEN error is shown`() = runTest {
+        coEvery {
+            sagasLocalDataSource.getSaga(any())
+        } throws RuntimeException("Database error")
+        viewModel.sagaDetailError.test {
+            assertEquals(null, awaitItem())
+
+            viewModel.deleteSaga()
+
+            assertEquals(
+                ErrorModel(
+                    Constants.EMPTY_VALUE,
+                    Res.string.error_database,
+                ),
+                awaitItem(),
+            )
+        }
+        coVerify { sagasLocalDataSource.getSaga(testSagaId) }
+        coVerify(exactly = 0) { booksLocalDataSource.getAllBooks() }
+        coVerify(exactly = 0) { sagasLocalDataSource.deleteSagas(any()) }
+        confirmVerified(booksLocalDataSource, sagasLocalDataSource)
+    }
+
+    @Test
+    fun `GIVEN no dialog shown WHEN showConfirmationDialog THEN dialog is shown`() = runTest {
+        viewModel.confirmationDialogMessageId.test {
+            assertEquals(null, awaitItem())
+
+            viewModel.showConfirmationDialog(Res.string.book_remove_confirmation)
+
+            assertEquals(Res.string.book_remove_confirmation, awaitItem())
+        }
+    }
+
+    @Test
+    fun `GIVEN same dialog message shown WHEN showConfirmationDialog THEN do nothing`() = runTest {
+        viewModel.confirmationDialogMessageId.test {
+            assertEquals(null, awaitItem())
+            viewModel.showConfirmationDialog(Res.string.book_remove_confirmation)
+            assertEquals(Res.string.book_remove_confirmation, awaitItem())
+
+            viewModel.showConfirmationDialog(Res.string.book_remove_confirmation)
+
+            expectNoEvents()
+        }
     }
 
     @Test
