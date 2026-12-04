@@ -8,8 +8,10 @@ package aragones.sergio.readercollection.presentation.sagadetail
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import aragones.sergio.readercollection.presentation.components.InformationAlertDialog
 import aragones.sergio.readercollection.presentation.components.LaunchedEffectOnce
 import aragones.sergio.readercollection.presentation.theme.ReaderCollectionApp
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -20,6 +22,7 @@ fun SagaDetailView(
     viewModel: SagaDetailViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val error by viewModel.sagaDetailError.collectAsState()
 
     ReaderCollectionApp {
         SagaDetailScreen(
@@ -28,13 +31,28 @@ fun SagaDetailView(
             onDelete = {},
             onEdit = viewModel::enableEdition,
             onCancelEdit = viewModel::cancelEdition,
-            onSaveEdit = {},
+            onSaveEdit = viewModel::saveSaga,
             onNameChanged = viewModel::setSagaName,
             onBookClick = onBookClick,
             onSwapPositions = { _, _ -> },
             onRemoveBook = {},
             onAddBookClick = onAddBookClick,
         )
+
+        val text = if (error != null) {
+            val errorText = StringBuilder()
+            if (requireNotNull(error).error.isNotEmpty()) {
+                errorText.append(requireNotNull(error).error)
+            } else {
+                errorText.append(stringResource(requireNotNull(error).errorKey))
+            }
+            errorText.toString()
+        } else {
+            ""
+        }
+        InformationAlertDialog(show = text.isNotEmpty(), text = text) {
+            viewModel.closeDialogs()
+        }
     }
 
     LaunchedEffectOnce {

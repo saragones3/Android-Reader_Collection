@@ -14,6 +14,7 @@ import aragones.sergio.readercollection.data.local.BooksLocalDataSource
 import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
 import aragones.sergio.readercollection.domain.model.Book
+import aragones.sergio.readercollection.domain.model.ErrorModel
 import aragones.sergio.readercollection.domain.model.Saga
 import aragones.sergio.readercollection.presentation.sagadetail.BookUi
 import aragones.sergio.readercollection.presentation.sagadetail.BookUi.Position
@@ -23,6 +24,8 @@ import aragones.sergio.readercollection.presentation.sagadetail.SagaDetailViewMo
 import aragones.sergio.readercollection.presentation.sagadetail.SagaUi
 import aragones.sergio.readercollection.presentation.utils.MainDispatcherRule
 import io.mockk.Runs
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.just
@@ -36,6 +39,8 @@ import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import reader_collection.app.generated.resources.Res
+import reader_collection.app.generated.resources.book_remove_confirmation
+import reader_collection.app.generated.resources.error_database
 import reader_collection.app.generated.resources.ordinal_eighth
 import reader_collection.app.generated.resources.ordinal_else
 import reader_collection.app.generated.resources.ordinal_fifth
@@ -357,6 +362,176 @@ class SagaDetailViewModelTest {
             viewModel.setSagaName("New name")
 
             assertEquals(SagaDetailUiState(SagaUi(name = "New name")), awaitItem())
+        }
+    }
+
+    @Test
+    fun `GIVEN success response WHEN saveSaga THEN saga is updated and edition is disabled`() =
+        runTest {
+            val saga = Saga(testSagaId, "Harry Potter", emptyList())
+            sagaFlow.emit(saga)
+            booksFlow.emit(emptyList())
+            coEvery { sagasLocalDataSource.updateSagas(any()) } just Runs
+
+            viewModel.fetchSaga()
+            testScheduler.advanceUntilIdle()
+            viewModel.enableEdition()
+            viewModel.setSagaName("Harry Potter Updated")
+
+            viewModel.state.test {
+                assertEquals(
+                    SagaDetailUiState(
+                        saga = SagaUi(
+                            id = testSagaId,
+                            name = "Harry Potter Updated",
+                            author = "",
+                            books = BooksUi(),
+                        ),
+                        isEditing = true,
+                        isLoading = false,
+                    ),
+                    awaitItem(),
+                )
+
+                viewModel.saveSaga()
+
+                assertEquals(
+                    SagaDetailUiState(
+                        saga = SagaUi(
+                            id = testSagaId,
+                            name = "Harry Potter Updated",
+                            author = "",
+                            books = BooksUi(),
+                        ),
+                        isEditing = true,
+                        isLoading = true,
+                    ),
+                    awaitItem(),
+                )
+                assertEquals(
+                    SagaDetailUiState(
+                        saga = SagaUi(
+                            id = testSagaId,
+                            name = "Harry Potter Updated",
+                            author = "",
+                            books = BooksUi(),
+                        ),
+                        isEditing = false,
+                        isLoading = false,
+                    ),
+                    awaitItem(),
+                )
+            }
+            verify { sagasLocalDataSource.getSaga(testSagaId) }
+            verify { booksLocalDataSource.getBooksBySaga(testSagaId) }
+            coVerify {
+                sagasLocalDataSource.updateSagas(listOf(saga.copy(name = "Harry Potter Updated")))
+            }
+            confirmVerified(
+                sagasLocalDataSource,
+                booksLocalDataSource,
+            )
+        }
+
+    @Test
+    fun `GIVEN failure response WHEN saveSaga THEN error is shown`() = runTest {
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        sagaFlow.emit(saga)
+        booksFlow.emit(emptyList())
+        coEvery { sagasLocalDataSource.updateSagas(any()) } throws Exception("Database error")
+
+        viewModel.fetchSaga()
+        testScheduler.advanceUntilIdle()
+        viewModel.enableEdition()
+        viewModel.setSagaName("Harry Potter Updated")
+
+        viewModel.state.test {
+            val state = this
+            assertEquals(
+                SagaDetailUiState(
+                    saga = SagaUi(
+                        id = testSagaId,
+                        name = "Harry Potter Updated",
+                        author = "",
+                        books = BooksUi(),
+                    ),
+                    isEditing = true,
+                    isLoading = false,
+                ),
+                state.awaitItem(),
+            )
+            viewModel.sagaDetailError.test {
+                assertEquals(null, awaitItem())
+
+                viewModel.saveSaga()
+
+                assertEquals(
+                    SagaDetailUiState(
+                        saga = SagaUi(
+                            id = testSagaId,
+                            name = "Harry Potter Updated",
+                            author = "",
+                            books = BooksUi(),
+                        ),
+                        isEditing = true,
+                        isLoading = true,
+                    ),
+                    state.awaitItem(),
+                )
+                assertEquals(
+                    ErrorModel("", Res.string.error_database),
+                    awaitItem(),
+                )
+                assertEquals(
+                    SagaDetailUiState(
+                        saga = SagaUi(
+                            id = testSagaId,
+                            name = "Harry Potter Updated",
+                            author = "",
+                            books = BooksUi(),
+                        ),
+                        isEditing = true,
+                        isLoading = false,
+                    ),
+                    state.awaitItem(),
+                )
+            }
+        }
+        verify { sagasLocalDataSource.getSaga(testSagaId) }
+        verify { booksLocalDataSource.getBooksBySaga(testSagaId) }
+        coVerify {
+            sagasLocalDataSource.updateSagas(listOf(saga.copy(name = "Harry Potter Updated")))
+        }
+        confirmVerified(
+            sagasLocalDataSource,
+            booksLocalDataSource,
+        )
+    }
+
+    @Test
+    fun `GIVEN dialog shown WHEN closeDialogs THEN dialog is reset`() = runTest {
+        viewModel.confirmationDialogMessageId.test {
+            assertEquals(null, awaitItem())
+            viewModel.showConfirmationDialog(Res.string.book_remove_confirmation)
+            assertEquals(
+                Res.string.book_remove_confirmation,
+                awaitItem(),
+            )
+
+            viewModel.closeDialogs()
+
+            assertEquals(null, awaitItem())
+        }
+    }
+
+    @Test
+    fun `GIVEN no dialog shown WHEN closeDialogs THEN do nothing`() = runTest {
+        viewModel.confirmationDialogMessageId.test {
+            assertEquals(null, awaitItem())
+
+            viewModel.closeDialogs()
+
+            expectNoEvents()
         }
     }
 }

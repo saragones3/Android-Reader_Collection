@@ -114,6 +114,11 @@ class SagasRepositoryImpl(
         saga
     }
 
+    override suspend fun updateSaga(saga: Saga): Result<Saga> = runCatching {
+        sagasLocalDataSource.updateSagas(listOf(saga))
+        saga
+    }
+
     override suspend fun resetTable(): Result<Unit> = runCatching {
         val sagas = sagasLocalDataSource.getAllSagas().firstOrNull().orEmpty()
         sagasLocalDataSource.deleteSagas(sagas)

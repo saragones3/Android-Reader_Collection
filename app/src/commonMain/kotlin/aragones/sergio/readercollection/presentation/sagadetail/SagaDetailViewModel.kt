@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import aragones.sergio.readercollection.domain.SagasRepository
 import aragones.sergio.readercollection.domain.model.Book
+import aragones.sergio.readercollection.domain.model.ErrorModel
 import aragones.sergio.readercollection.domain.model.Saga
 import aragones.sergio.readercollection.presentation.navigation.Route
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import reader_collection.app.generated.resources.Res
+import reader_collection.app.generated.resources.error_database
 import reader_collection.app.generated.resources.ordinal_eighth
 import reader_collection.app.generated.resources.ordinal_else
 import reader_collection.app.generated.resources.ordinal_fifth
@@ -47,6 +49,8 @@ class SagaDetailViewModel(
     //region Public properties
     val state: StateFlow<SagaDetailUiState>
         field = MutableStateFlow(SagaDetailUiState())
+    val sagaDetailError: StateFlow<ErrorModel?>
+        field = MutableStateFlow<ErrorModel?>(null)
     //endregion
 
     //region Lifecycle methods
@@ -95,6 +99,29 @@ class SagaDetailViewModel(
 
     fun setSagaName(name: String) {
         state.update { it.copy(saga = it.saga.copy(name = name)) }
+    }
+
+    fun saveSaga() = viewModelScope.launch {
+        state.update { it.copy(isLoading = true) }
+        val updatedSaga = state.value.saga.toDomain(originalSaga)
+        sagasRepository
+            .updateSaga(updatedSaga)
+            .onSuccess {
+                state.update { currentState ->
+                    originalSaga = updatedSaga
+                    currentState.copy(
+                        isLoading = false,
+                        isEditing = false,
+                    )
+                }
+            }.onFailure {
+                sagaDetailError.value = ErrorModel("", Res.string.error_database)
+                state.update { it.copy(isLoading = false) }
+            }
+    }
+
+    fun closeDialogs() {
+        sagaDetailError.value = null
     }
     //endregion
 
