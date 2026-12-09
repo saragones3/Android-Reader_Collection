@@ -124,6 +124,28 @@ class SagaDetailViewModel(
             }
     }
 
+    fun onSwapPositions(from: Int, to: Int) {
+        val currentBooks = state.value.saga.books.books
+            .toMutableList()
+        if (from == to || from !in currentBooks.indices || to !in currentBooks.indices) return
+
+        val bookToMove = currentBooks[from]
+        currentBooks[from] = currentBooks[to]
+        currentBooks[to] = bookToMove
+        val updatedBooks = currentBooks.mapIndexed { index, bookUi ->
+            val newPosition = index + 1
+            bookUi.copy(
+                sagaPosition = BookUi.Position(
+                    cardinal = newPosition,
+                    ordinal = getOrdinalString(newPosition),
+                ),
+            )
+        }
+        state.update {
+            it.copy(saga = it.saga.copy(books = BooksUi(updatedBooks)))
+        }
+    }
+
     fun removeBookFromSaga(bookId: String) = viewModelScope.launch {
         state.update { it.copy(isLoading = true) }
         sagasRepository

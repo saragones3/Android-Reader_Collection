@@ -116,6 +116,9 @@ class SagasRepositoryImpl(
 
     override suspend fun updateSaga(saga: Saga): Result<Saga> = runCatching {
         sagasLocalDataSource.updateSagas(listOf(saga))
+        if (saga.books.isNotEmpty()) {
+            booksLocalDataSource.updateBooks(saga.books)
+        }
         saga
     }
 

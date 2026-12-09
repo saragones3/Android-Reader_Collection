@@ -60,7 +60,7 @@ fun SagaDetailView(
             onSaveEdit = viewModel::saveSaga,
             onNameChanged = viewModel::setSagaName,
             onBookClick = onBookClick,
-            onSwapPositions = { _, _ -> },
+            onSwapPositions = viewModel::onSwapPositions,
             onRemoveBook = { bookId ->
                 viewModel.showConfirmationDialog(Res.string.book_saga_remove_confirmation, bookId)
             },

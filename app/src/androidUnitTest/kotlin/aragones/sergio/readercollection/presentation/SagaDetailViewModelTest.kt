@@ -511,6 +511,89 @@ class SagaDetailViewModelTest {
     }
 
     @Test
+    fun `GIVEN valid positions WHEN onSwapPositions THEN positions are swapped and books are updated`() =
+        runTest {
+            val saga = Saga(testSagaId, "Harry Potter", emptyList())
+            val book1 = Book("1").copy(sagaId = testSagaId, sagaPosition = 1)
+            val book2 = Book("2").copy(sagaId = testSagaId, sagaPosition = 2)
+            sagaFlow.emit(saga)
+            booksFlow.emit(listOf(book1, book2))
+
+            viewModel.fetchSaga()
+            testScheduler.advanceUntilIdle()
+
+            viewModel.state.test {
+                val initialState = awaitItem()
+                assertEquals(
+                    Position(1, Res.string.ordinal_first),
+                    initialState.saga.books.books
+                        .firstOrNull { it.id == "1" }
+                        ?.sagaPosition,
+                )
+                assertEquals(
+                    Position(2, Res.string.ordinal_second),
+                    initialState.saga.books.books
+                        .firstOrNull { it.id == "2" }
+                        ?.sagaPosition,
+                )
+
+                viewModel.onSwapPositions(0, 1)
+
+                val swappedState = awaitItem()
+                assertEquals(
+                    Position(1, Res.string.ordinal_first),
+                    swappedState.saga.books.books
+                        .firstOrNull { it.id == "2" }
+                        ?.sagaPosition,
+                )
+                assertEquals(
+                    Position(2, Res.string.ordinal_second),
+                    swappedState.saga.books.books
+                        .firstOrNull { it.id == "1" }
+                        ?.sagaPosition,
+                )
+            }
+        }
+
+    @Test
+    fun `GIVEN invalid positions WHEN onSwapPositions THEN state is not updated`() = runTest {
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        val book1 = Book("1").copy(title = "Book 1", sagaId = testSagaId, sagaPosition = 1)
+        sagaFlow.emit(saga)
+        booksFlow.emit(listOf(book1))
+
+        viewModel.fetchSaga()
+        testScheduler.advanceUntilIdle()
+
+        viewModel.state.test {
+            awaitItem()
+
+            viewModel.onSwapPositions(0, 5)
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `GIVEN same positions WHEN onSwapPositions THEN state is not updated`() = runTest {
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        val book1 = Book("1").copy(title = "Book 1", sagaId = testSagaId, sagaPosition = 1)
+        sagaFlow.emit(saga)
+        booksFlow.emit(listOf(book1))
+
+        viewModel.fetchSaga()
+        testScheduler.advanceUntilIdle()
+
+        viewModel.state.test {
+            awaitItem()
+
+            viewModel.onSwapPositions(1, 1)
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
     fun `GIVEN success response WHEN removeBookFromSaga THEN state is updated`() = runTest {
         val bookToRemove = Book("1").copy(sagaId = testSagaId, sagaPosition = 1)
         coEvery { booksLocalDataSource.getBook(any()) } returns bookToRemove
