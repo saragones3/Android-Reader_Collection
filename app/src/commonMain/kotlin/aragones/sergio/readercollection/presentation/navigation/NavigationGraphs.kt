@@ -12,6 +12,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import aragones.sergio.readercollection.presentation.account.AccountView
+import aragones.sergio.readercollection.presentation.addbooktosaga.AddBookToSagaView
 import aragones.sergio.readercollection.presentation.bookdetail.BookDetailView
 import aragones.sergio.readercollection.presentation.bookimageselection.BookImageSelectionView
 import aragones.sergio.readercollection.presentation.booklist.BookListView
@@ -170,7 +171,19 @@ fun NavGraphBuilder.booksGraph(navController: NavHostController) {
                 onBookClick = { bookId ->
                     navController.navigate(Route.BookDetail(bookId))
                 },
-                onAddBookClick = {},
+                onAddBookClick = { sagaId ->
+                    navController.navigate(Route.AddBookToSaga(sagaId))
+                },
+            )
+        }
+        composable<Route.AddBookToSaga>(
+            enterTransition = { slideIntoContainer() },
+            exitTransition = { slideOutOfContainer() },
+        ) {
+            AddBookToSagaView(
+                onBack = {
+                    navController.navigateUp()
+                },
             )
         }
     }

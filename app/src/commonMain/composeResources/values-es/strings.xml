@@ -150,6 +150,17 @@
     <string name="no_books_in_saga_text">Comienza vinculando el primer volumen de la saga para organizar la cronología.</string>
     <string name="add_book_to_saga">Añadir libro a la saga</string>
 
+    //ADD BOOK TO SAGA
+    <string name="link_to_collection">Vincular a la colección</string>
+    <string name="select_book_from_library">1. Seleccionar libro de la biblioteca</string>
+    <string name="books_already_in_saga_warning">Los libros ya asociados a otra saga aparecen deshabilitados para evitar solapamientos.</string>
+    <string name="already_belongs_to_saga">Ya pertenece a: %1$s</string>
+    <string name="available_tag">Disponible</string>
+    <string name="position_in_saga_section">2. Posición en la saga</string>
+    <string name="reading_ordinal_order">Orden ordinal de lectura</string>
+    <string name="assigned_as_ordinal_volume">Será asignado como %1$s entrega de la cronología</string>
+    <string name="confirm_and_assign_position">Confirmar y asignar posición</string>
+
     //CHANGE COVER
     <string name="change_cover">Cambiar Portada</string>
     <string name="add_valid_url">Añade una URL válida</string>

@@ -504,6 +504,7 @@ fun CustomChip(
 fun CustomCard(
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
+    border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
@@ -511,7 +512,7 @@ fun CustomCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
         ),
-        border = BorderStroke(
+        border = border ?: BorderStroke(
             width = 0.1.dp,
             color = MaterialTheme.colorScheme.primary,
         ),

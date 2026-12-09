@@ -154,6 +154,17 @@
     <string name="no_books_in_saga_text">Start by linking the first volume of the saga to establish the timeline.</string>
     <string name="add_book_to_saga">Add book to saga</string>
 
+    //ADD BOOK TO SAGA
+    <string name="link_to_collection">Link to collection</string>
+    <string name="select_book_from_library">1. Select book from library</string>
+    <string name="books_already_in_saga_warning">Books already linked to another saga are disabled to avoid overlaps.</string>
+    <string name="already_belongs_to_saga">Already belongs to: %1$s</string>
+    <string name="available_tag">Available</string>
+    <string name="position_in_saga_section">2. Saga position</string>
+    <string name="reading_ordinal_order">Ordinal reading order</string>
+    <string name="assigned_as_ordinal_volume">Will be assigned as %1$s installment of the timeline</string>
+    <string name="confirm_and_assign_position">Confirm and assign position</string>
+
     //CHANGE COVER
     <string name="change_cover">Change Cover</string>
     <string name="add_valid_url">Add a valid URL</string>

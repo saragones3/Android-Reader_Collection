@@ -56,6 +56,9 @@ sealed class Route {
     data class SagaDetail(val sagaId: String) : Route()
 
     @Serializable
+    data class AddBookToSaga(val sagaId: String) : Route()
+
+    @Serializable
     data class BookImageSelection(val bookTitle: String) : Route()
 
     @Serializable
