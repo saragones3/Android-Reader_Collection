@@ -251,6 +251,7 @@
     <string name="enter_valid_url">Introduce un enlace válido</string>
     <string name="user_remove_confirmation">¿Estás seguro de que quieres borrar este amigo?</string>
     <string name="saga_remove_confirmation">¿Estás seguro de que quieres eliminar esta saga?</string>
+    <string name="book_saga_remove_confirmation">¿Estás seguro de que quieres quitar este libro de la saga?</string>
 
     //ERRORS
     <string name="error_server">Hubo un error con tu petición. Por favor, inténtalo otra vez.</string>

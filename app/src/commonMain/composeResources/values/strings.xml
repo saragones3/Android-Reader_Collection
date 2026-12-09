@@ -265,6 +265,7 @@
     <string name="enter_valid_url">Enter a valid URL</string>
     <string name="user_remove_confirmation">Are you sure you want to delete this friend?</string>
     <string name="saga_remove_confirmation">Are you sure you want to delete this saga?</string>
+    <string name="book_saga_remove_confirmation">Are you sure you want to remove this book from the saga?</string>
 
     //ERRORS
     <string name="error_server">There was an error with your request. Please, try again.</string>

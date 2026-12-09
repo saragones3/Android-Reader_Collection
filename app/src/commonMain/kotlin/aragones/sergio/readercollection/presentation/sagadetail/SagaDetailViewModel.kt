@@ -51,8 +51,8 @@ class SagaDetailViewModel(
         field = MutableStateFlow(SagaDetailUiState())
     val sagaDetailError: StateFlow<ErrorModel?>
         field = MutableStateFlow<ErrorModel?>(null)
-    val confirmationDialogMessageId: StateFlow<StringResource?>
-        field = MutableStateFlow<StringResource?>(null)
+    val confirmationDialogMessageId: StateFlow<Pair<StringResource, String>?>
+        field = MutableStateFlow<Pair<StringResource, String>?>(null)
     val isSagaDeleted: StateFlow<Boolean>
         field = MutableStateFlow(false)
     //endregion
@@ -124,6 +124,18 @@ class SagaDetailViewModel(
             }
     }
 
+    fun removeBookFromSaga(bookId: String) = viewModelScope.launch {
+        state.update { it.copy(isLoading = true) }
+        sagasRepository
+            .removeBookFromSaga(bookId)
+            .onSuccess {
+                state.update { currentState -> currentState.copy(isLoading = false) }
+            }.onFailure {
+                sagaDetailError.value = ErrorModel("", Res.string.error_database)
+                state.update { currentState -> currentState.copy(isLoading = false) }
+            }
+    }
+
     fun deleteSaga() = viewModelScope.launch {
         state.update { it.copy(isLoading = true) }
         sagasRepository
@@ -136,8 +148,8 @@ class SagaDetailViewModel(
             }
     }
 
-    fun showConfirmationDialog(textId: StringResource) {
-        confirmationDialogMessageId.value = textId
+    fun showConfirmationDialog(textId: StringResource, bookId: String) {
+        confirmationDialogMessageId.value = textId to bookId
     }
 
     fun closeDialogs() {

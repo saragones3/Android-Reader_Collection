@@ -511,6 +511,84 @@ class SagaDetailViewModelTest {
     }
 
     @Test
+    fun `GIVEN success response WHEN removeBookFromSaga THEN state is updated`() = runTest {
+        val bookToRemove = Book("1").copy(sagaId = testSagaId, sagaPosition = 1)
+        coEvery { booksLocalDataSource.getBook(any()) } returns bookToRemove
+        coEvery { booksLocalDataSource.updateBooks(any()) } just Runs
+
+        viewModel.state.test {
+            assertEquals(
+                SagaDetailUiState(),
+                awaitItem(),
+            )
+
+            viewModel.removeBookFromSaga(bookToRemove.id)
+
+            assertEquals(
+                SagaDetailUiState(isLoading = true),
+                awaitItem(),
+            )
+            assertEquals(
+                SagaDetailUiState(isLoading = false),
+                awaitItem(),
+            )
+        }
+        coVerify { booksLocalDataSource.getBook(bookToRemove.id) }
+        coVerify {
+            booksLocalDataSource.updateBooks(
+                listOf(bookToRemove.copy(sagaId = null, sagaPosition = -1)),
+            )
+        }
+        confirmVerified(
+            sagasLocalDataSource,
+            booksLocalDataSource,
+        )
+    }
+
+    @Test
+    fun `GIVEN failure response WHEN removeBookFromSaga THEN error is shown`() = runTest {
+        val bookToRemove = Book("1").copy(sagaId = testSagaId, sagaPosition = 1)
+        coEvery { booksLocalDataSource.getBook(any()) } returns bookToRemove
+        coEvery { booksLocalDataSource.updateBooks(any()) } throws Exception("Database error")
+
+        viewModel.state.test {
+            val state = this
+            assertEquals(
+                SagaDetailUiState(),
+                state.awaitItem(),
+            )
+            viewModel.sagaDetailError.test {
+                assertEquals(null, awaitItem())
+
+                viewModel.removeBookFromSaga(bookToRemove.id)
+
+                assertEquals(
+                    SagaDetailUiState(isLoading = true),
+                    state.awaitItem(),
+                )
+                assertEquals(
+                    ErrorModel("", Res.string.error_database),
+                    awaitItem(),
+                )
+                assertEquals(
+                    SagaDetailUiState(isLoading = false),
+                    state.awaitItem(),
+                )
+            }
+        }
+        coVerify { booksLocalDataSource.getBook(bookToRemove.id) }
+        coVerify {
+            booksLocalDataSource.updateBooks(
+                listOf(bookToRemove.copy(sagaId = null, sagaPosition = -1)),
+            )
+        }
+        confirmVerified(
+            sagasLocalDataSource,
+            booksLocalDataSource,
+        )
+    }
+
+    @Test
     fun `GIVEN existent saga with books and success response WHEN deleteSaga THEN saga is removed from books and isSagaDeleted is updated to true`() =
         runTest {
             val book1 = Book("1").copy(sagaId = testSagaId, sagaPosition = 1)
@@ -624,9 +702,9 @@ class SagaDetailViewModelTest {
         viewModel.confirmationDialogMessageId.test {
             assertEquals(null, awaitItem())
 
-            viewModel.showConfirmationDialog(Res.string.book_remove_confirmation)
+            viewModel.showConfirmationDialog(Res.string.book_remove_confirmation, "")
 
-            assertEquals(Res.string.book_remove_confirmation, awaitItem())
+            assertEquals(Res.string.book_remove_confirmation to "", awaitItem())
         }
     }
 
@@ -634,10 +712,10 @@ class SagaDetailViewModelTest {
     fun `GIVEN same dialog message shown WHEN showConfirmationDialog THEN do nothing`() = runTest {
         viewModel.confirmationDialogMessageId.test {
             assertEquals(null, awaitItem())
-            viewModel.showConfirmationDialog(Res.string.book_remove_confirmation)
-            assertEquals(Res.string.book_remove_confirmation, awaitItem())
+            viewModel.showConfirmationDialog(Res.string.book_remove_confirmation, "")
+            assertEquals(Res.string.book_remove_confirmation to "", awaitItem())
 
-            viewModel.showConfirmationDialog(Res.string.book_remove_confirmation)
+            viewModel.showConfirmationDialog(Res.string.book_remove_confirmation, "")
 
             expectNoEvents()
         }
@@ -647,9 +725,9 @@ class SagaDetailViewModelTest {
     fun `GIVEN dialog shown WHEN closeDialogs THEN dialog is reset`() = runTest {
         viewModel.confirmationDialogMessageId.test {
             assertEquals(null, awaitItem())
-            viewModel.showConfirmationDialog(Res.string.book_remove_confirmation)
+            viewModel.showConfirmationDialog(Res.string.book_remove_confirmation, "")
             assertEquals(
-                Res.string.book_remove_confirmation,
+                Res.string.book_remove_confirmation to "",
                 awaitItem(),
             )
 

@@ -31,6 +31,7 @@ import aragones.sergio.readercollection.presentation.theme.labelSmallEmphasized
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import reader_collection.app.generated.resources.Res
+import reader_collection.app.generated.resources.book_saga_remove_confirmation
 import reader_collection.app.generated.resources.books_will_not_be_deleted_alert
 import reader_collection.app.generated.resources.delete_saga_name
 import reader_collection.app.generated.resources.saga_remove_confirmation
@@ -52,7 +53,7 @@ fun SagaDetailView(
             state = state,
             onBack = onBack,
             onDelete = {
-                viewModel.showConfirmationDialog(Res.string.saga_remove_confirmation)
+                viewModel.showConfirmationDialog(Res.string.saga_remove_confirmation, "")
             },
             onEdit = viewModel::enableEdition,
             onCancelEdit = viewModel::cancelEdition,
@@ -60,23 +61,37 @@ fun SagaDetailView(
             onNameChanged = viewModel::setSagaName,
             onBookClick = onBookClick,
             onSwapPositions = { _, _ -> },
-            onRemoveBook = {},
+            onRemoveBook = { bookId ->
+                viewModel.showConfirmationDialog(Res.string.book_saga_remove_confirmation, bookId)
+            },
             onAddBookClick = onAddBookClick,
         )
 
         ConfirmationAlertDialog(
-            textId = confirmationMessageId,
+            textId = confirmationMessageId?.first,
             onCancel = {
                 viewModel.closeDialogs()
             },
             onAccept = {
+                when (confirmationMessageId?.first) {
+                    Res.string.saga_remove_confirmation -> {
+                        viewModel.deleteSaga()
+                    }
+                    Res.string.book_saga_remove_confirmation -> {
+                        confirmationMessageId?.second?.let { viewModel.removeBookFromSaga(it) }
+                    }
+                    null -> {
+                        /*no-op*/
+                    }
+                }
                 viewModel.closeDialogs()
-                viewModel.deleteSaga()
             },
-            title = stringResource(Res.string.delete_saga_name, state.saga.name),
+            title = stringResource(Res.string.delete_saga_name, state.saga.name)
+                .takeIf { confirmationMessageId?.first == Res.string.saga_remove_confirmation },
             bottomContent = {
                 if (state.saga.books.books
-                        .isNotEmpty()
+                        .isNotEmpty() &&
+                    confirmationMessageId?.first == Res.string.saga_remove_confirmation
                 ) {
                     CustomCard(modifier = Modifier.fillMaxWidth()) {
                         Row(

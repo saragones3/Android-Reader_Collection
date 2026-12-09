@@ -134,6 +134,14 @@ class SagasRepositoryImpl(
         Result.success(Unit)
     }
 
+    override suspend fun removeBookFromSaga(bookId: String): Result<Unit> = runCatching {
+        val book = booksLocalDataSource.getBook(bookId)
+        if (book != null) {
+            val updatedBook = book.copy(sagaId = null, sagaPosition = -1)
+            booksLocalDataSource.updateBooks(listOf(updatedBook))
+        }
+    }
+
     override suspend fun resetTable(): Result<Unit> = runCatching {
         val sagas = sagasLocalDataSource.getAllSagas().firstOrNull().orEmpty()
         sagasLocalDataSource.deleteSagas(sagas)
