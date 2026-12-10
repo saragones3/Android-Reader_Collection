@@ -233,4 +233,29 @@ class AddBookToSagaViewModelTest {
         verify(exactly = 2) { booksLocalDataSource.getAllBooks() }
         verify { sagasLocalDataSource.getAllSagas() }
     }
+
+    @Test
+    fun `GIVEN text WHEN searchBooks THEN query is updated`() = runTest {
+        viewModel.state.test {
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                ),
+                awaitItem(),
+            )
+
+            viewModel.searchBooks("value")
+
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "value",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                ),
+                awaitItem(),
+            )
+        }
+    }
 }

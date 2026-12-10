@@ -87,6 +87,15 @@ class AddBookToSagaViewModel(
             }
         }.launchIn(viewModelScope)
     }
+
+    fun searchBooks(query: String) {
+        state.update {
+            when (it) {
+                is AddBookToSagaUiState.Empty -> it.copy(query = query)
+                is AddBookToSagaUiState.Success -> it.copy(query = query)
+            }
+        }
+    }
     //endregion
 
     //region Private methods
