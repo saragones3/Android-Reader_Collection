@@ -105,6 +105,17 @@ class AddBookToSagaViewModel(
             }
         }
     }
+
+    fun setPosition(position: Int) {
+        if (position < 1) return
+        val newPosition = AddBookToSagaUiState.Position.getFromCardinal(position)
+        state.update {
+            when (it) {
+                is AddBookToSagaUiState.Empty -> it.copy(selectedPosition = newPosition)
+                is AddBookToSagaUiState.Success -> it.copy(selectedPosition = newPosition)
+            }
+        }
+    }
     //endregion
 
     //region Private methods

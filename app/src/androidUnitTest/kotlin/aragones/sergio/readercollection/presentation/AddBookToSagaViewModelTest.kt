@@ -332,4 +332,47 @@ class AddBookToSagaViewModelTest {
             expectNoEvents()
         }
     }
+
+    @Test
+    fun `GIVEN position WHEN setPosition THEN updates state with new position`() = runTest {
+        viewModel.state.test {
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                ),
+                awaitItem(),
+            )
+
+            viewModel.setPosition(2)
+
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(2),
+                ),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `GIVEN position less than 1 WHEN setPosition THEN nothing`() = runTest {
+        viewModel.state.test {
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                ),
+                awaitItem(),
+            )
+
+            viewModel.setPosition(0)
+
+            expectNoEvents()
+        }
+    }
 }
