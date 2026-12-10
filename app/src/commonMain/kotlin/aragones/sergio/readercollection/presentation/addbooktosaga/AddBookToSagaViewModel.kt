@@ -96,6 +96,15 @@ class AddBookToSagaViewModel(
             }
         }
     }
+
+    fun selectBook(bookId: String) {
+        state.update {
+            when (it) {
+                is AddBookToSagaUiState.Empty -> it
+                is AddBookToSagaUiState.Success -> it.copy(selectedBookId = bookId)
+            }
+        }
+    }
     //endregion
 
     //region Private methods

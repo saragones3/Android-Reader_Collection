@@ -258,4 +258,78 @@ class AddBookToSagaViewModelTest {
             )
         }
     }
+
+    @Test
+    fun `GIVEN books WHEN selectBook THEN state is updated with selected book`() = runTest {
+        val book1 = Book("1")
+        booksFlow.emit(listOf(book1))
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        sagasFlow.emit(listOf(saga))
+        viewModel.fetchBooks()
+        testScheduler.advanceUntilIdle()
+
+        viewModel.state.test {
+            assertEquals(
+                AddBookToSagaUiState.Success(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                    books = BooksUi(
+                        listOf(
+                            BookUi(
+                                id = "1",
+                                author = "",
+                            ),
+                        ),
+                    ),
+                    selectedBookId = null,
+                ),
+                awaitItem(),
+            )
+
+            viewModel.selectBook("1")
+
+            assertEquals(
+                AddBookToSagaUiState.Success(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                    books = BooksUi(
+                        listOf(
+                            BookUi(
+                                id = "1",
+                                author = "",
+                            ),
+                        ),
+                    ),
+                    selectedBookId = "1",
+                ),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `GIVEN no books WHEN selectBook THEN nothing`() = runTest {
+        booksFlow.emit(emptyList())
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        sagasFlow.emit(listOf(saga))
+        viewModel.fetchBooks()
+        testScheduler.advanceUntilIdle()
+
+        viewModel.state.test {
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                ),
+                awaitItem(),
+            )
+
+            viewModel.selectBook("1")
+
+            expectNoEvents()
+        }
+    }
 }

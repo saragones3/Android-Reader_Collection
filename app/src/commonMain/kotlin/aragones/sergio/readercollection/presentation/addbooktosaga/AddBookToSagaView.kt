@@ -21,7 +21,7 @@ fun AddBookToSagaView(onBack: () -> Unit, viewModel: AddBookToSagaViewModel = ko
             state = state,
             onBack = onBack,
             onSearch = viewModel::searchBooks,
-            onSelectBook = {},
+            onSelectBook = viewModel::selectBook,
             onPositionChanged = {},
             onConfirm = {},
         )
