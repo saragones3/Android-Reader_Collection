@@ -137,6 +137,18 @@ class SagasRepositoryImpl(
         Result.success(Unit)
     }
 
+    override suspend fun addBookToSaga(
+        sagaId: String,
+        bookId: String,
+        position: Int,
+    ): Result<Unit> = runCatching {
+        val book = booksLocalDataSource.getBook(bookId)
+        if (book != null) {
+            val updatedBook = book.copy(sagaId = sagaId, sagaPosition = position)
+            booksLocalDataSource.updateBooks(listOf(updatedBook))
+        }
+    }
+
     override suspend fun removeBookFromSaga(bookId: String): Result<Unit> = runCatching {
         val book = booksLocalDataSource.getBook(bookId)
         if (book != null) {

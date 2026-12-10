@@ -12,6 +12,7 @@ import androidx.navigation.toRoute
 import aragones.sergio.readercollection.domain.BooksRepository
 import aragones.sergio.readercollection.domain.SagasRepository
 import aragones.sergio.readercollection.domain.model.Book
+import aragones.sergio.readercollection.domain.model.ErrorModel
 import aragones.sergio.readercollection.domain.model.Saga
 import aragones.sergio.readercollection.presentation.navigation.Route
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import reader_collection.app.generated.resources.Res
+import reader_collection.app.generated.resources.error_database
 
 class AddBookToSagaViewModel(
     state: SavedStateHandle,
@@ -39,6 +43,10 @@ class AddBookToSagaViewModel(
                 selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
             ),
         )
+    val addBookError: StateFlow<ErrorModel?>
+        field = MutableStateFlow<ErrorModel?>(null)
+    val isBookAdded: StateFlow<Boolean>
+        field = MutableStateFlow(false)
     //endregion
 
     //region Lifecycle methods
@@ -115,6 +123,38 @@ class AddBookToSagaViewModel(
                 is AddBookToSagaUiState.Success -> it.copy(selectedPosition = newPosition)
             }
         }
+    }
+
+    fun addBookToSaga() = viewModelScope.launch {
+        val bookId = when (val currentState = state.value) {
+            is AddBookToSagaUiState.Empty -> null
+            is AddBookToSagaUiState.Success -> currentState.selectedBookId
+        } ?: return@launch
+        val position = (state.value.selectedPosition.cardinal).coerceAtLeast(1)
+
+        state.update {
+            when (it) {
+                is AddBookToSagaUiState.Empty -> it.copy(isLoading = true)
+                is AddBookToSagaUiState.Success -> it.copy(isLoading = true)
+            }
+        }
+        sagasRepository
+            .addBookToSaga(params.sagaId, bookId, position)
+            .onSuccess {
+                isBookAdded.value = true
+            }.onFailure {
+                addBookError.value = ErrorModel("", Res.string.error_database)
+                state.update {
+                    when (it) {
+                        is AddBookToSagaUiState.Empty -> it.copy(isLoading = false)
+                        is AddBookToSagaUiState.Success -> it.copy(isLoading = false)
+                    }
+                }
+            }
+    }
+
+    fun closeDialogs() {
+        addBookError.value = null
     }
     //endregion
 

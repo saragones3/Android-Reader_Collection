@@ -15,6 +15,7 @@ import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
 import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
 import aragones.sergio.readercollection.domain.model.Book
+import aragones.sergio.readercollection.domain.model.ErrorModel
 import aragones.sergio.readercollection.domain.model.Saga
 import aragones.sergio.readercollection.presentation.addbooktosaga.AddBookToSagaUiState
 import aragones.sergio.readercollection.presentation.addbooktosaga.AddBookToSagaViewModel
@@ -22,6 +23,8 @@ import aragones.sergio.readercollection.presentation.addbooktosaga.BookUi
 import aragones.sergio.readercollection.presentation.addbooktosaga.BooksUi
 import aragones.sergio.readercollection.presentation.utils.MainDispatcherRule
 import io.mockk.Runs
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -33,6 +36,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import reader_collection.app.generated.resources.Res
+import reader_collection.app.generated.resources.error_database
 
 @RunWith(RobolectricTestRunner::class)
 class AddBookToSagaViewModelTest {
@@ -371,6 +376,94 @@ class AddBookToSagaViewModelTest {
             )
 
             viewModel.setPosition(0)
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `GIVEN success response WHEN addBookToSaga THEN book is added`() = runTest {
+        val book1 = Book("1")
+        booksFlow.emit(listOf(book1))
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        sagasFlow.emit(listOf(saga))
+        viewModel.fetchBooks()
+        testScheduler.advanceUntilIdle()
+        viewModel.selectBook("1")
+        coEvery { booksLocalDataSource.getBook(any()) } returns book1
+        coEvery { booksLocalDataSource.updateBooks(any()) } just Runs
+
+        viewModel.isBookAdded.test {
+            assertEquals(false, awaitItem())
+
+            viewModel.addBookToSaga()
+
+            assertEquals(true, awaitItem())
+        }
+        coVerify { booksLocalDataSource.getBook("1") }
+        coVerify {
+            booksLocalDataSource.updateBooks(
+                listOf(book1.copy(sagaId = testSagaId, sagaPosition = 1)),
+            )
+        }
+    }
+
+    @Test
+    fun `GIVEN failure response WHEN addBookToSaga THEN show error`() = runTest {
+        val book1 = Book("1")
+        booksFlow.emit(listOf(book1))
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        sagasFlow.emit(listOf(saga))
+        viewModel.fetchBooks()
+        testScheduler.advanceUntilIdle()
+        viewModel.selectBook("1")
+        coEvery { booksLocalDataSource.getBook(any()) } throws RuntimeException("Database error")
+
+        viewModel.addBookError.test {
+            assertEquals(null, awaitItem())
+
+            viewModel.addBookToSaga()
+
+            assertEquals(
+                ErrorModel("", Res.string.error_database),
+                awaitItem(),
+            )
+        }
+        coVerify { booksLocalDataSource.getBook("1") }
+        coVerify(exactly = 0) { booksLocalDataSource.updateBooks(any()) }
+    }
+
+    @Test
+    fun `GIVEN dialog shown WHEN closeDialogs THEN dialog is reset`() = runTest {
+        val book1 = Book("1")
+        booksFlow.emit(listOf(book1))
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        sagasFlow.emit(listOf(saga))
+        viewModel.fetchBooks()
+        testScheduler.advanceUntilIdle()
+        viewModel.selectBook("1")
+        coEvery { booksLocalDataSource.getBook(any()) } throws RuntimeException("Database error")
+
+        viewModel.addBookError.test {
+            assertEquals(null, awaitItem())
+            viewModel.addBookToSaga()
+            assertEquals(
+                ErrorModel("", Res.string.error_database),
+                awaitItem(),
+            )
+
+            viewModel.closeDialogs()
+
+            assertEquals(null, awaitItem())
+        }
+    }
+
+    @Test
+    fun `GIVEN no dialog shown WHEN closeDialogs THEN do nothing`() = runTest {
+        viewModel.addBookError.test {
+            assertEquals(null, awaitItem())
+
+            viewModel.closeDialogs()
 
             expectNoEvents()
         }
