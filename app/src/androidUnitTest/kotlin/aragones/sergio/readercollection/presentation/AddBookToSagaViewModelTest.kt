@@ -6,8 +6,30 @@
 package aragones.sergio.readercollection.presentation
 
 import androidx.lifecycle.SavedStateHandle
+import app.cash.turbine.test
+import aragones.sergio.readercollection.data.BooksRepositoryImpl
+import aragones.sergio.readercollection.data.SagasRepositoryImpl
+import aragones.sergio.readercollection.data.local.BooksLocalDataSource
+import aragones.sergio.readercollection.data.local.SagasLocalDataSource
+import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
+import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
+import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
+import aragones.sergio.readercollection.domain.model.Book
+import aragones.sergio.readercollection.domain.model.Saga
+import aragones.sergio.readercollection.presentation.addbooktosaga.AddBookToSagaUiState
 import aragones.sergio.readercollection.presentation.addbooktosaga.AddBookToSagaViewModel
+import aragones.sergio.readercollection.presentation.addbooktosaga.BookUi
+import aragones.sergio.readercollection.presentation.addbooktosaga.BooksUi
 import aragones.sergio.readercollection.presentation.utils.MainDispatcherRule
+import io.mockk.Runs
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockk
+import io.mockk.verify
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -22,8 +44,193 @@ class AddBookToSagaViewModelTest {
     private val savedStateHandle: SavedStateHandle = SavedStateHandle().apply {
         this["sagaId"] = testSagaId
     }
+    private val booksFlow = MutableSharedFlow<List<Book>>(replay = Int.MAX_VALUE)
+    private val booksLocalDataSource: BooksLocalDataSource = mockk {
+        every { retrieveRemoteConfigValues() } just Runs
+        every { getAllBooks() } returns booksFlow
+    }
+    private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
+    private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
+    private val sagasFlow = MutableSharedFlow<List<Saga>>(replay = Int.MAX_VALUE)
+    private val sagasLocalDataSource: SagasLocalDataSource = mockk {
+        every { getAllSagas() } returns sagasFlow
+    }
+    private val sagasRemoteDataSource: SagasRemoteDataSource = mockk()
 
     private val viewModel = AddBookToSagaViewModel(
         savedStateHandle,
+        BooksRepositoryImpl(
+            booksLocalDataSource,
+            booksRemoteDataSource,
+            imageSearchRemoteDataSource,
+            sagasLocalDataSource,
+            mainDispatcherRule.testDispatcher,
+        ),
+        SagasRepositoryImpl(
+            booksLocalDataSource,
+            sagasLocalDataSource,
+            sagasRemoteDataSource,
+            mainDispatcherRule.testDispatcher,
+        ),
     )
+
+    @Test
+    fun `WHEN onCreate THEN fetchBooks is called`() = runTest {
+        booksFlow.emit(emptyList())
+        sagasFlow.emit(emptyList())
+
+        viewModel.onCreate()
+        testScheduler.advanceUntilIdle()
+
+        verify(exactly = 2) { booksLocalDataSource.getAllBooks() }
+        verify { sagasLocalDataSource.getAllSagas() }
+    }
+
+    @Test
+    fun `GIVEN books with saga WHEN fetchBooks THEN state is Success with books`() = runTest {
+        val book1 = Book("1").copy(sagaId = testSagaId, sagaPosition = 1)
+        val book2 = Book("2")
+        booksFlow.emit(listOf(book1, book2))
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        sagasFlow.emit(listOf(saga))
+
+        viewModel.state.test {
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                ),
+                awaitItem(),
+            )
+
+            viewModel.fetchBooks()
+
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "",
+                    isLoading = true,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                ),
+                awaitItem(),
+            )
+            assertEquals(
+                AddBookToSagaUiState.Success(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(2),
+                    books = BooksUi(
+                        listOf(
+                            BookUi(
+                                id = "1",
+                                author = "",
+                                saga = "Harry Potter",
+                            ),
+                            BookUi(
+                                id = "2",
+                                author = "",
+                            ),
+                        ),
+                    ),
+                    selectedBookId = null,
+                ),
+                awaitItem(),
+            )
+        }
+        verify(exactly = 2) { booksLocalDataSource.getAllBooks() }
+        verify { sagasLocalDataSource.getAllSagas() }
+    }
+
+    @Test
+    fun `GIVEN books without saga WHEN fetchBooks THEN state is Success with books`() = runTest {
+        val book1 = Book("1")
+        val book2 = Book("2")
+        booksFlow.emit(listOf(book1, book2))
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        sagasFlow.emit(listOf(saga))
+
+        viewModel.state.test {
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                ),
+                awaitItem(),
+            )
+
+            viewModel.fetchBooks()
+
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "",
+                    isLoading = true,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                ),
+                awaitItem(),
+            )
+            assertEquals(
+                AddBookToSagaUiState.Success(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                    books = BooksUi(
+                        listOf(
+                            BookUi(
+                                id = "1",
+                                author = "",
+                            ),
+                            BookUi(
+                                id = "2",
+                                author = "",
+                            ),
+                        ),
+                    ),
+                    selectedBookId = null,
+                ),
+                awaitItem(),
+            )
+        }
+        verify(exactly = 2) { booksLocalDataSource.getAllBooks() }
+        verify { sagasLocalDataSource.getAllSagas() }
+    }
+
+    @Test
+    fun `GIVEN no books WHEN fetchBooks THEN state is Empty`() = runTest {
+        booksFlow.emit(emptyList())
+        val saga = Saga(testSagaId, "Harry Potter", emptyList())
+        sagasFlow.emit(listOf(saga))
+
+        viewModel.state.test {
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                ),
+                awaitItem(),
+            )
+
+            viewModel.fetchBooks()
+
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "",
+                    isLoading = true,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                ),
+                awaitItem(),
+            )
+            assertEquals(
+                AddBookToSagaUiState.Empty(
+                    query = "",
+                    isLoading = false,
+                    selectedPosition = AddBookToSagaUiState.Position.getFromCardinal(1),
+                ),
+                awaitItem(),
+            )
+        }
+        verify(exactly = 2) { booksLocalDataSource.getAllBooks() }
+        verify { sagasLocalDataSource.getAllSagas() }
+    }
 }
