@@ -10,6 +10,7 @@ package aragones.sergio.readercollection.presentation
 
 import app.cash.turbine.test
 import aragones.sergio.readercollection.data.BooksRepositoryImpl
+import aragones.sergio.readercollection.data.SagasRepositoryImpl
 import aragones.sergio.readercollection.data.UserRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
 import aragones.sergio.readercollection.data.local.SagasLocalDataSource
@@ -18,10 +19,12 @@ import aragones.sergio.readercollection.data.local.model.AuthData
 import aragones.sergio.readercollection.data.local.model.UserData
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
+import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
 import aragones.sergio.readercollection.data.remote.UserRemoteDataSource
 import aragones.sergio.readercollection.data.remote.model.UserResponse
 import aragones.sergio.readercollection.domain.model.Book
 import aragones.sergio.readercollection.domain.model.ErrorModel
+import aragones.sergio.readercollection.domain.model.Saga
 import aragones.sergio.readercollection.presentation.account.AccountUiState
 import aragones.sergio.readercollection.presentation.account.AccountViewModel
 import aragones.sergio.readercollection.presentation.utils.MainDispatcherRule
@@ -62,6 +65,7 @@ class AccountViewModelTest {
     private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
     private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
     private val sagasLocalDataSource: SagasLocalDataSource = mockk()
+    private val sagasRemoteDataSource: SagasRemoteDataSource = mockk()
     private val userLocalDataSource: UserLocalDataSource = mockk {
         every { userId } returns testUserId
         every { username } returns testUsername
@@ -74,6 +78,12 @@ class AccountViewModelTest {
             booksRemoteDataSource,
             imageSearchRemoteDataSource,
             sagasLocalDataSource,
+            mainDispatcherRule.testDispatcher,
+        ),
+        SagasRepositoryImpl(
+            booksLocalDataSource,
+            sagasLocalDataSource,
+            sagasRemoteDataSource,
             mainDispatcherRule.testDispatcher,
         ),
         UserRepositoryImpl(
@@ -254,6 +264,9 @@ class AccountViewModelTest {
             val book = Book("id")
             every { booksLocalDataSource.getAllBooks() } returns flowOf(listOf(book))
             coEvery { booksLocalDataSource.deleteBooks(any()) } just Runs
+            val saga = Saga("id", "name", emptyList())
+            every { sagasLocalDataSource.getAllSagas() } returns flowOf(listOf(saga))
+            coEvery { sagasLocalDataSource.deleteSagas(any()) } just Runs
 
             viewModel.logOut.test {
                 assertEquals(false, awaitItem())
@@ -264,6 +277,8 @@ class AccountViewModelTest {
             }
             verify { booksLocalDataSource.getAllBooks() }
             coVerify { booksLocalDataSource.deleteBooks(listOf(book)) }
+            verify { sagasLocalDataSource.getAllSagas() }
+            coVerify { sagasLocalDataSource.deleteSagas(listOf(saga)) }
             coVerify { userLocalDataSource.logout() }
             coVerify { userLocalDataSource.removeUserData() }
             coVerify { userRemoteDataSource.deleteUser(testUserId) }
@@ -285,6 +300,9 @@ class AccountViewModelTest {
             every { userLocalDataSource.removeUserData() } just Runs
             every { booksLocalDataSource.getAllBooks() } returns flowOf(emptyList())
             coEvery { booksLocalDataSource.deleteBooks(any()) } throws Exception()
+            val saga = Saga("id", "name", emptyList())
+            every { sagasLocalDataSource.getAllSagas() } returns flowOf(listOf(saga))
+            coEvery { sagasLocalDataSource.deleteSagas(any()) } just Runs
 
             viewModel.logOut.test {
                 assertEquals(false, awaitItem())
@@ -295,6 +313,8 @@ class AccountViewModelTest {
             }
             verify { booksLocalDataSource.getAllBooks() }
             coVerify { booksLocalDataSource.deleteBooks(any()) }
+            verify { sagasLocalDataSource.getAllSagas() }
+            coVerify { sagasLocalDataSource.deleteSagas(listOf(saga)) }
             coVerify { userLocalDataSource.logout() }
             coVerify { userLocalDataSource.removeUserData() }
             coVerify { userRemoteDataSource.deleteUser(testUserId) }

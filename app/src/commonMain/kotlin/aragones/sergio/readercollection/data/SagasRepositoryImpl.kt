@@ -102,6 +102,11 @@ class SagasRepositoryImpl(
         sagasLocalDataSource.insertSagas(listOf(saga))
         saga
     }
+
+    override suspend fun resetTable(): Result<Unit> = runCatching {
+        val sagas = sagasLocalDataSource.getAllSagas().firstOrNull().orEmpty()
+        sagasLocalDataSource.deleteSagas(sagas)
+    }
 }
 
 private val TIMEOUT = 10.seconds

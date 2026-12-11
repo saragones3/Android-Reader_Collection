@@ -138,8 +138,15 @@ class SettingsViewModel(
 
     fun logout() = viewModelScope.launch {
         state.update { it.copy(isLoading = true) }
+
         userRepository.logout()
-        booksRepository.resetTable().fold(
+        val booksJob = async { booksRepository.resetTable() }
+        val sagasJob = async { sagasRepository.resetTable() }
+
+        runCatching {
+            booksJob.await().getOrThrow()
+            sagasJob.await().getOrThrow()
+        }.fold(
             onSuccess = {
                 state.update { it.copy(isLoading = false) }
                 logOut.value = true

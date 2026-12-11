@@ -687,10 +687,14 @@ class SettingsViewModelTest {
             Book(id = "bookId1"),
             Book(id = "bookId2"),
         )
+        val saga = Saga("id", "name", emptyList())
         every { userLocalDataSource.logout() } just Runs
         every { userRemoteDataSource.logout() } just Runs
         every { booksLocalDataSource.getAllBooks() } returns flowOf(books)
         coEvery { booksLocalDataSource.deleteBooks(any()) } just Runs
+        every { sagasLocalDataSource.getAllSagas() } returns flowOf(listOf(saga))
+        coEvery { sagasLocalDataSource.deleteSagas(any()) } just Runs
+
         viewModel.logOut.test {
             assertEquals(false, awaitItem())
 
@@ -702,8 +706,15 @@ class SettingsViewModelTest {
         verify { userRemoteDataSource.logout() }
         verify { booksLocalDataSource.getAllBooks() }
         coVerify { booksLocalDataSource.deleteBooks(books) }
+        verify { sagasLocalDataSource.getAllSagas() }
+        coVerify { sagasLocalDataSource.deleteSagas(listOf(saga)) }
         verify { booksLocalDataSource.retrieveRemoteConfigValues() }
-        confirmVerified(booksLocalDataSource, userLocalDataSource, userRemoteDataSource)
+        confirmVerified(
+            booksLocalDataSource,
+            sagasLocalDataSource,
+            userLocalDataSource,
+            userRemoteDataSource,
+        )
     }
 
     @Test
@@ -713,12 +724,16 @@ class SettingsViewModelTest {
                 Book(id = "bookId1"),
                 Book(id = "bookId2"),
             )
+            val saga = Saga("id", "name", emptyList())
             every { userLocalDataSource.logout() } just Runs
             every { userRemoteDataSource.logout() } just Runs
             every { booksLocalDataSource.getAllBooks() } returns flowOf(books)
             coEvery {
                 booksLocalDataSource.deleteBooks(any())
             } throws RuntimeException("Database error")
+            every { sagasLocalDataSource.getAllSagas() } returns flowOf(listOf(saga))
+            coEvery { sagasLocalDataSource.deleteSagas(any()) } just Runs
+
             viewModel.logOut.test {
                 assertEquals(false, awaitItem())
 
@@ -730,8 +745,15 @@ class SettingsViewModelTest {
             verify { userRemoteDataSource.logout() }
             verify { booksLocalDataSource.getAllBooks() }
             coVerify { booksLocalDataSource.deleteBooks(books) }
+            verify { sagasLocalDataSource.getAllSagas() }
+            coVerify { sagasLocalDataSource.deleteSagas(listOf(saga)) }
             verify { booksLocalDataSource.retrieveRemoteConfigValues() }
-            confirmVerified(userLocalDataSource, userRemoteDataSource, booksLocalDataSource)
+            confirmVerified(
+                booksLocalDataSource,
+                sagasLocalDataSource,
+                userLocalDataSource,
+                userRemoteDataSource,
+            )
         }
 
     @Test
