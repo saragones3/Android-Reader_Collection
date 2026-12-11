@@ -11,6 +11,7 @@ import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
 import aragones.sergio.readercollection.data.remote.model.SagaResponse
 import aragones.sergio.readercollection.domain.SagasRepository
 import aragones.sergio.readercollection.domain.model.Saga
+import aragones.sergio.readercollection.domain.toDomain
 import aragones.sergio.readercollection.domain.toRemoteData
 import com.aragones.sergio.util.extensions.currentTime
 import kotlin.collections.firstOrNull
@@ -44,6 +45,22 @@ class SagasRepositoryImpl(
             )
         }
     }.distinctUntilChanged()
+
+    override suspend fun loadSagas(uuid: String): Result<Unit> = withContext(ioDispatcher) {
+        withTimeout(TIMEOUT) {
+            sagasRemoteDataSource.getSagas(uuid)
+        }.fold(
+            onSuccess = { remoteSagas ->
+                sagasLocalDataSource.insertSagas(
+                    remoteSagas.map { it.toDomain() },
+                )
+                Result.success(Unit)
+            },
+            onFailure = {
+                Result.failure(it)
+            },
+        )
+    }
 
     override suspend fun syncSagas(uuid: String): Result<Unit> = withContext(ioDispatcher) {
         val remoteSagas = withTimeout(TIMEOUT) {

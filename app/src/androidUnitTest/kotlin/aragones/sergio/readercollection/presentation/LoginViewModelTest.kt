@@ -10,6 +10,7 @@ package aragones.sergio.readercollection.presentation
 
 import app.cash.turbine.test
 import aragones.sergio.readercollection.data.BooksRepositoryImpl
+import aragones.sergio.readercollection.data.SagasRepositoryImpl
 import aragones.sergio.readercollection.data.UserRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
 import aragones.sergio.readercollection.data.local.SagasLocalDataSource
@@ -18,8 +19,10 @@ import aragones.sergio.readercollection.data.local.model.AuthData
 import aragones.sergio.readercollection.data.local.model.UserData
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
+import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
 import aragones.sergio.readercollection.data.remote.UserRemoteDataSource
 import aragones.sergio.readercollection.data.remote.model.BookResponse
+import aragones.sergio.readercollection.data.remote.model.SagaResponse
 import aragones.sergio.readercollection.data.remote.model.UserResponse
 import aragones.sergio.readercollection.domain.model.ErrorModel
 import aragones.sergio.readercollection.domain.toDomain
@@ -60,6 +63,7 @@ class LoginViewModelTest {
     private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
     private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
     private val sagasLocalDataSource: SagasLocalDataSource = mockk()
+    private val sagasRemoteDataSource: SagasRemoteDataSource = mockk()
     private val userLocalDataSource: UserLocalDataSource = mockk {
         every { username } returns testUsername
         every { userData } returns UserData(testUsername, "", "")
@@ -71,6 +75,12 @@ class LoginViewModelTest {
             booksRemoteDataSource,
             imageSearchRemoteDataSource,
             sagasLocalDataSource,
+            mainDispatcherRule.testDispatcher,
+        ),
+        SagasRepositoryImpl(
+            booksLocalDataSource,
+            sagasLocalDataSource,
+            sagasRemoteDataSource,
             mainDispatcherRule.testDispatcher,
         ),
         UserRepositoryImpl(
@@ -90,6 +100,12 @@ class LoginViewModelTest {
                 booksRemoteDataSource,
                 imageSearchRemoteDataSource,
                 sagasLocalDataSource,
+                mainDispatcherRule.testDispatcher,
+            ),
+            SagasRepositoryImpl(
+                booksLocalDataSource,
+                sagasLocalDataSource,
+                sagasRemoteDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
             UserRepositoryImpl(
@@ -119,6 +135,12 @@ class LoginViewModelTest {
                 sagasLocalDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
+            SagasRepositoryImpl(
+                booksLocalDataSource,
+                sagasLocalDataSource,
+                sagasRemoteDataSource,
+                mainDispatcherRule.testDispatcher,
+            ),
             UserRepositoryImpl(
                 userLocalDataSource,
                 userRemoteDataSource,
@@ -144,6 +166,8 @@ class LoginViewModelTest {
             val isActive = true
             val books = listOf(BookResponse("1"), BookResponse("2"))
             val domainBooks = books.map { it.toDomain() }
+            val sagas = listOf(SagaResponse("1", "name"))
+            val domainSagas = sagas.map { it.toDomain() }
             val userResponse = UserResponse(id = userId, username = testUsername)
             coEvery {
                 userRemoteDataSource.login(
@@ -159,6 +183,8 @@ class LoginViewModelTest {
             every { userLocalDataSource.userId } returns userId
             coEvery { booksRemoteDataSource.getBooks(userId) } returns Result.success(books)
             coEvery { booksLocalDataSource.insertBooks(domainBooks) } just Runs
+            coEvery { sagasRemoteDataSource.getSagas(userId) } returns Result.success(sagas)
+            coEvery { sagasLocalDataSource.insertSagas(domainSagas) } just Runs
 
             viewModel.loginSuccess.test {
                 assertEquals(false, awaitItem())
@@ -177,10 +203,14 @@ class LoginViewModelTest {
             verify { userLocalDataSource.userId }
             coVerify { booksRemoteDataSource.getBooks(userId) }
             coVerify { booksLocalDataSource.insertBooks(domainBooks) }
+            coVerify { sagasRemoteDataSource.getSagas(userId) }
+            coVerify { sagasLocalDataSource.insertSagas(domainSagas) }
             verify { booksLocalDataSource.retrieveRemoteConfigValues() }
             confirmVerified(
                 booksLocalDataSource,
                 booksRemoteDataSource,
+                sagasLocalDataSource,
+                sagasRemoteDataSource,
                 userLocalDataSource,
                 userRemoteDataSource,
             )
@@ -196,6 +226,8 @@ class LoginViewModelTest {
             val isActive = true
             val books = listOf(BookResponse("1"), BookResponse("2"))
             val domainBooks = books.map { it.toDomain() }
+            val sagas = listOf(SagaResponse("1", "name"))
+            val domainSagas = sagas.map { it.toDomain() }
             val exception = RuntimeException("Firestore error")
             val userResponse = UserResponse(id = userId, username = testUsername)
             coEvery {
@@ -212,6 +244,8 @@ class LoginViewModelTest {
             every { userLocalDataSource.userId } returns userId
             coEvery { booksRemoteDataSource.getBooks(userId) } returns Result.failure(exception)
             coEvery { booksLocalDataSource.insertBooks(domainBooks) } just Runs
+            coEvery { sagasRemoteDataSource.getSagas(userId) } returns Result.success(sagas)
+            coEvery { sagasLocalDataSource.insertSagas(domainSagas) } just Runs
             every { userLocalDataSource.logout() } just Runs
             every { userRemoteDataSource.logout() } just Runs
 
@@ -238,12 +272,16 @@ class LoginViewModelTest {
             verify { userLocalDataSource.userId }
             coVerify { booksRemoteDataSource.getBooks(userId) }
             coVerify(exactly = 0) { booksLocalDataSource.insertBooks(domainBooks) }
+            coVerify { sagasRemoteDataSource.getSagas(userId) }
+            coVerify { sagasLocalDataSource.insertSagas(domainSagas) }
             verify { userLocalDataSource.logout() }
             verify { userRemoteDataSource.logout() }
             verify { booksLocalDataSource.retrieveRemoteConfigValues() }
             confirmVerified(
                 booksLocalDataSource,
                 booksRemoteDataSource,
+                sagasLocalDataSource,
+                sagasRemoteDataSource,
                 userLocalDataSource,
                 userRemoteDataSource,
             )
@@ -279,10 +317,14 @@ class LoginViewModelTest {
             verify { userLocalDataSource.username }
             coVerify { userRemoteDataSource.login(testUsername, password) }
             verify(exactly = 0) { userLocalDataSource.storeLoginData(any(), any()) }
+            coVerify(exactly = 0) { userRemoteDataSource.isPublicProfileActive(any()) }
+            verify(exactly = 0) { userLocalDataSource.storePublicProfile(any()) }
             verify { booksLocalDataSource.retrieveRemoteConfigValues() }
             confirmVerified(
                 booksLocalDataSource,
                 booksRemoteDataSource,
+                sagasLocalDataSource,
+                sagasRemoteDataSource,
                 userLocalDataSource,
                 userRemoteDataSource,
             )
