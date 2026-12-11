@@ -35,7 +35,7 @@ sealed class Route {
     data object Register : Route()
 
     @Serializable
-    data object BooksHome : Route()
+    data object LibraryHome : Route()
 
     @Serializable
     data object StatisticsHome : Route()
@@ -51,6 +51,12 @@ sealed class Route {
 
     @Serializable
     data class BookDetail(val bookId: String, val friendId: String? = null) : Route()
+
+    @Serializable
+    data class SagaDetail(val sagaId: String) : Route()
+
+    @Serializable
+    data class AddBookToSaga(val sagaId: String) : Route()
 
     @Serializable
     data class BookImageSelection(val bookTitle: String) : Route()

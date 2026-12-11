@@ -33,6 +33,8 @@ data class Book(
     val language: String? = null,
     var state: String? = null,
     var priority: Int,
+    var sagaId: String? = null,
+    var sagaPosition: Int,
 ) {
 
     constructor(id: String) : this(
@@ -55,6 +57,8 @@ data class Book(
         null,
         null,
         null,
+        null,
+        -1,
         null,
         -1,
     )

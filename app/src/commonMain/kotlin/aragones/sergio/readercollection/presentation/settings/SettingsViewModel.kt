@@ -8,10 +8,12 @@ package aragones.sergio.readercollection.presentation.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import aragones.sergio.readercollection.domain.BooksRepository
+import aragones.sergio.readercollection.domain.SagasRepository
 import aragones.sergio.readercollection.domain.UserRepository
 import aragones.sergio.readercollection.domain.model.ErrorModel
 import aragones.sergio.readercollection.utils.UiDateMapper.getValueToShow
 import com.aragones.sergio.util.Constants
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -23,6 +25,7 @@ import reader_collection.app.generated.resources.error_server
 
 class SettingsViewModel(
     private val booksRepository: BooksRepository,
+    private val sagasRepository: SagasRepository,
     private val userRepository: UserRepository,
 ) : ViewModel() {
 
@@ -90,7 +93,14 @@ class SettingsViewModel(
 
     fun syncData() = viewModelScope.launch {
         state.value = state.value.copy(isLoading = true)
-        booksRepository.syncBooks(userRepository.userId).fold(
+        val userId = userRepository.userId
+        val booksJob = async { booksRepository.syncBooks(userId) }
+        val sagasJob = async { sagasRepository.syncSagas(userId) }
+
+        runCatching {
+            booksJob.await().getOrThrow()
+            sagasJob.await().getOrThrow()
+        }.fold(
             onSuccess = {
                 infoDialogMessageId.value = Res.string.data_sync_successfully
                 state.value = state.value.copy(
@@ -128,8 +138,15 @@ class SettingsViewModel(
 
     fun logout() = viewModelScope.launch {
         state.update { it.copy(isLoading = true) }
+
         userRepository.logout()
-        booksRepository.resetTable().fold(
+        val booksJob = async { booksRepository.resetTable() }
+        val sagasJob = async { sagasRepository.resetTable() }
+
+        runCatching {
+            booksJob.await().getOrThrow()
+            sagasJob.await().getOrThrow()
+        }.fold(
             onSuccess = {
                 state.update { it.copy(isLoading = false) }
                 logOut.value = true

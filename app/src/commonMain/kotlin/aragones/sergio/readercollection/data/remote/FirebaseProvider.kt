@@ -6,6 +6,7 @@
 package aragones.sergio.readercollection.data.remote
 
 import aragones.sergio.readercollection.data.remote.model.BookResponse
+import aragones.sergio.readercollection.data.remote.model.SagaResponse
 import aragones.sergio.readercollection.data.remote.model.UserResponse
 import kotlinx.coroutines.flow.Flow
 
@@ -38,6 +39,13 @@ interface FirebaseProvider {
         booksToRemove: List<BookResponse>,
     )
     suspend fun deleteBooks(userId: String)
+    fun getSagas(userId: String): Flow<List<Pair<String, Map<String, Any?>>>>
+    suspend fun syncSagas(
+        uuid: String,
+        sagasToSave: List<SagaResponse>,
+        sagasToRemove: List<SagaResponse>,
+    )
+    suspend fun deleteSagas(userId: String)
     suspend fun getLastUpdated(userId: String): Any?
     fun fetchRemoteConfigString(key: String, onCompletion: (String) -> Unit)
     suspend fun getRemoteConfigString(key: String): String

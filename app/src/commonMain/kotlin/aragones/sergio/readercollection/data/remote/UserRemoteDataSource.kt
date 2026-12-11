@@ -113,6 +113,7 @@ class UserRemoteDataSource(
 
     suspend fun deleteUser(userId: String): Result<Unit> = runCatching {
         firebaseProvider.deleteBooks(userId)
+        firebaseProvider.deleteSagas(userId)
         firebaseProvider.deleteFriends(userId)
         firebaseProvider.deleteUserFromDatabase(userId)
         firebaseProvider.deletePublicProfile(userId)

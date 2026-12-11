@@ -7,6 +7,7 @@ package aragones.sergio.readercollection.data.remote
 
 import aragones.sergio.readercollection.data.remote.model.BookResponse
 import aragones.sergio.readercollection.data.remote.model.RequestStatus
+import aragones.sergio.readercollection.data.remote.model.SagaResponse
 import aragones.sergio.readercollection.data.remote.model.UserResponse
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
@@ -33,6 +34,7 @@ class FirebaseProviderAndroid(
         private const val PUBLIC_PROFILES_PATH = "public_profiles"
         private const val USERS_PATH = "users"
         private const val BOOKS_PATH = "books"
+        private const val SAGAS_PATH = "sagas"
         private const val FRIENDS_PATH = "friends"
         private const val EMAIL_KEY = "email"
         private const val UUID_KEY = "uuid"
@@ -337,6 +339,62 @@ class FirebaseProviderAndroid(
         batch.commit().await()
     }
 
+    override fun getSagas(userId: String): Flow<List<Pair<String, Map<String, Any?>>>> = flow {
+        emit(
+            firestore
+                .collection(USERS_PATH)
+                .document(userId)
+                .collection(SAGAS_PATH)
+                .get()
+                .await()
+                .map { it.id to it.data },
+        )
+    }
+
+    override suspend fun syncSagas(
+        uuid: String,
+        sagasToSave: List<SagaResponse>,
+        sagasToRemove: List<SagaResponse>,
+    ) {
+        val batch = firestore.batch()
+        val userRef = firestore
+            .collection(USERS_PATH)
+            .document(uuid)
+        val sagasRef = userRef
+            .collection(SAGAS_PATH)
+
+        sagasToSave.forEach { saga ->
+            val docRef = sagasRef.document(saga.id)
+            val values = saga.toMap()
+            batch.set(docRef, values)
+        }
+
+        sagasToRemove.forEach { saga ->
+            val docRef = sagasRef.document(saga.id)
+            batch.delete(docRef)
+        }
+
+        batch.set(userRef, mapOf("lastUpdated" to FieldValue.serverTimestamp()), SetOptions.merge())
+
+        batch.commit().await()
+    }
+
+    override suspend fun deleteSagas(userId: String) {
+        val batch = firestore.batch()
+        val userRef = firestore
+            .collection(USERS_PATH)
+            .document(userId)
+        val sagas = userRef
+            .collection(SAGAS_PATH)
+            .get()
+            .await()
+        sagas.documents.forEach {
+            batch.delete(it.reference)
+        }
+        batch.set(userRef, mapOf("lastUpdated" to FieldValue.serverTimestamp()), SetOptions.merge())
+        batch.commit().await()
+    }
+
     override suspend fun getLastUpdated(userId: String): Any? = firestore
         .collection(USERS_PATH)
         .document(userId)
@@ -386,6 +444,8 @@ class FirebaseProviderAndroid(
         "language" to getString("language"),
         "state" to getString("state"),
         "priority" to get("priority"),
+        "sagaId" to getString("sagaId"),
+        "sagaPosition" to get("sagaPosition"),
     )
 
     @OptIn(ExperimentalTime::class)

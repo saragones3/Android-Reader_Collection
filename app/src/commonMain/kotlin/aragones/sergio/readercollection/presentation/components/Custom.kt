@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -53,6 +54,7 @@ import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -454,9 +456,55 @@ fun CustomOutlinedInputChip(
 }
 
 @Composable
+fun CustomChip(
+    title: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+    backgroundColor: Color = MaterialTheme.colorScheme.secondary,
+    typography: TextStyle = MaterialTheme.typography.labelSmallEmphasized,
+    startIcon: AccessibilityPainter? = null,
+    endIcon: AccessibilityPainter? = null,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.small,
+        color = backgroundColor,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            startIcon?.let {
+                Icon(
+                    painter = it.painter,
+                    contentDescription = it.contentDescription,
+                    tint = color,
+                    modifier = Modifier.size(12.dp),
+                )
+            }
+            Text(
+                text = title,
+                style = typography,
+                color = color,
+            )
+            endIcon?.let {
+                Icon(
+                    painter = it.painter,
+                    contentDescription = it.contentDescription,
+                    tint = color,
+                    modifier = Modifier.size(12.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun CustomCard(
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
+    border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
@@ -464,7 +512,7 @@ fun CustomCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
         ),
-        border = BorderStroke(
+        border = border ?: BorderStroke(
             width = 0.1.dp,
             color = MaterialTheme.colorScheme.primary,
         ),
@@ -478,14 +526,37 @@ fun CustomCard(
 }
 
 @Composable
+fun SecondaryCustomCard(
+    modifier: Modifier = Modifier,
+    contentModifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
+        shape = MaterialTheme.shapes.extraSmall,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        ),
+        content = {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = contentModifier.padding(16.dp),
+                content = content,
+            )
+        },
+    )
+}
+
+@Composable
 fun EmptyStateCard(
     subtitle: String,
     modifier: Modifier = Modifier,
+    title: String = stringResource(Res.string.library_ready_title),
     action: StateCardData.Action? = null,
 ) {
     StateCard(
         data = StateCardData.Empty(
-            title = stringResource(Res.string.library_ready_title),
+            title = title,
             subtitle = AnnotatedString(subtitle),
             action = action,
         ),
@@ -860,6 +931,17 @@ private fun CustomOutlinedInputChipPreview() {
     }
 }
 
+@CustomPreviewLightDark
+@Composable
+private fun CustomChipPreview() {
+    ReaderCollectionTheme {
+        CustomChip(
+            title = "Value",
+            backgroundColor = LightRoseBud,
+        )
+    }
+}
+
 @CustomPreviewLightDarkWithBackground
 @Composable
 private fun CustomCardPreview() {
@@ -891,6 +973,48 @@ private fun CustomCardPreview() {
                 )
             },
         )
+    }
+}
+
+@CustomPreviewLightDarkWithBackground
+@Composable
+private fun SecondaryCustomCardPreview() {
+    ReaderCollectionTheme {
+        CustomCard {
+            SecondaryCustomCard(
+                content = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text =
+                                """
+                                Lorem Ipsum is simply dummy text of the printing and typesetting
+                                industry. Lorem Ipsum has been the industry's standard dummy text
+                                ever since 1966, when designers at Letraset and James Mosley, the
+                                librarian at St Bride Printing Library in London, took a 1914 Cicero
+                                translation and scrambled it to make dummy text for Letraset's Body
+                                Type sheets. It has survived not only many decades, but also the
+                                leap into electronic typesetting, remaining essentially unchanged.
+                                It was popularised thanks to these sheets and more recently with
+                                desktop publishing software like Aldus PageMaker and Microsoft Word
+                                including versions of Lorem Ipsum.
+                                """.trimIndent(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                },
+            )
+        }
     }
 }
 

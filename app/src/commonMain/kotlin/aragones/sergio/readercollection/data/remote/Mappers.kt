@@ -6,6 +6,7 @@
 package aragones.sergio.readercollection.data.remote
 
 import aragones.sergio.readercollection.data.remote.model.BookResponse
+import aragones.sergio.readercollection.data.remote.model.SagaResponse
 import kotlinx.datetime.LocalDate
 
 fun Map<String, Any?>.toBook(id: String): BookResponse? {
@@ -33,6 +34,8 @@ fun Map<String, Any?>.toBook(id: String): BookResponse? {
             language = getValueOrNull<String>("language"),
             state = getValueOrNull("state"),
             priority = getValueOrNull<Number>("priority")?.toInt() ?: -1,
+            sagaId = getValueOrNull<String>("sagaId"),
+            sagaPosition = getValueOrNull<Number>("sagaPosition")?.toInt() ?: 0,
         )
     } catch (_: Exception) {
         null
@@ -61,6 +64,25 @@ fun BookResponse.toMap(): Map<String, Any?> = mapOf(
     "language" to language,
     "state" to state,
     "priority" to priority,
+    "sagaId" to sagaId,
+    "sagaPosition" to sagaPosition,
+)
+
+fun Map<String, Any?>.toSaga(id: String): SagaResponse? {
+    if (isEmpty()) return null
+    return try {
+        SagaResponse(
+            id = id,
+            name = getValueOrNull<String>("name") ?: "",
+        )
+    } catch (_: Exception) {
+        null
+    }
+}
+
+fun SagaResponse.toMap(): Map<String, Any?> = mapOf(
+    "id" to id,
+    "name" to name,
 )
 
 private fun <V> Map<String, Any?>.getValueOrNull(key: String): V? {

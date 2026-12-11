@@ -25,23 +25,30 @@
     <string name="wrong_credentials">Username or password are not correct</string>
     <string name="error_user_found">There is already a user with that name. Please, choose another one.</string>
 
-    //BOOKS
-    <string name="title_books">Bookshelf</string>
-    <plurals name="title_books_count">
-        <item quantity="one">%1$d available book</item>
-        <item quantity="other">%1$d available books</item>
-    </plurals>
-    <string name="search_in_library">Search in my bookshelf</string>
-    <string name="new_book">New</string>
-    <string name="format_title">Format</string>
-    <string name="state">State</string>
+    //LIBRARY
+    <string name="title_library">Library</string>
+    <string name="search_in_library">Search in my library</string>
     <string name="show_more">Show more</string>
     <string name="reading">Reading</string>
     <string name="pending">Pending</string>
     <string name="read">Read</string>
     <string name="show_all">Show all</string>
     <string name="no_results_text">No results found</string>
-    <string name="no_search_yet_text">Search for a book in order to add it to your collection.</string>
+    <string name="no_search_yet_text">Search for a book in order to add it to your library.</string>
+
+    <string name="title_sagas">Sagas</string>
+    <string name="new_saga">New saga</string>
+    <string name="empty_sagas_description">You don't have any sagas yet. Create sagas to organize your book series.</string>
+    <string name="create_saga_action">Create saga</string>
+    <string name="empty_saga_title">Empty saga</string>
+    <string name="empty_saga_description">Tap to assign the first book to the collection</string>
+
+    //BOOK LIST
+    <plurals name="title_books_count">
+        <item quantity="one">%1$d available book</item>
+        <item quantity="other">%1$d available books</item>
+    </plurals>
+    <string name="new_book">New</string>
 
     //SEARCH
     <string name="title_search">Search</string>
@@ -57,7 +64,7 @@
     //STATISTICS
     <string name="title_stats">Statistics</string>
     <string name="reading_dashboard">Reading Dashboard</string>
-    <string name="reading_dashboard_description">A comprehensive view of your reading habits and your collection.</string>
+    <string name="reading_dashboard_description">A comprehensive view of your reading habits and your library.</string>
     <string name="total_books_read">Total books read</string>
     <string name="books_per_year">Books per year</string>
     <string name="pages_per_year">Pages per year</string>
@@ -86,7 +93,9 @@
     <string name="read_more">Read more</string>
     <string name="summary">Summary</string>
     <string name="add_summary">Add a summary</string>
+    <string name="format_title">Format</string>
     <string name="select_format">Select a format</string>
+    <string name="state">State</string>
     <string name="select_state">Select a state</string>
     <string name="isbn" translatable="false">ISBN</string>
     <string name="add_isbn">Add the ISBN</string>
@@ -117,6 +126,44 @@
         <item>Italian</item>
         <item>Portuguese</item>
     </string-array>
+
+    //SAGA DETAILS
+    <string name="edit_saga">Edit saga</string>
+    <string name="delete_saga">Delete saga</string>
+    <string name="delete_saga_name">Deleting \u00AB%1$s\u00BB</string>
+    <string name="books_will_not_be_deleted_alert">Books will remain safe in your library with all their notes and data</string>
+    <string name="literary_saga_label">Literary saga</string>
+    <string name="edit_name">Edit name</string>
+    <string name="saga_name">Saga name</string>
+    <plurals name="volumes_assigned">
+        <item quantity="one">%1$d assigned volume</item>
+        <item quantity="other">%1$d assigned volumes</item>
+    </plurals>
+    <string name="saga_progress_format">Progress: %1$d of %2$d read (%3$d%)</string>
+    <string name="saga_info_text">Books added here are exclusively associated to his saga. By unlinking o removing this saga, books will remain safe in your library with all their notes and data.</string>
+    <string name="reading_order">Reading order</string>
+    <plurals name="volumes_count">
+        <item quantity="one">%1$d volume</item>
+        <item quantity="other">%1$d volumes</item>
+    </plurals>
+    <string name="saga_order">#%1$d · %2$s installment</string>
+    <string name="author_and_pages">%1$s · %2$d pages</string>
+    <string name="reorder">Reorder</string>
+    <string name="unlink_book">Unlink</string>
+    <string name="no_books_in_saga_title">This saga has no books yet</string>
+    <string name="no_books_in_saga_text">Start by linking the first volume of the saga to establish the timeline.</string>
+    <string name="add_book_to_saga">Add book to saga</string>
+
+    //ADD BOOK TO SAGA
+    <string name="link_to_collection">Link to collection</string>
+    <string name="select_book_from_library">1. Select book from library</string>
+    <string name="books_already_in_saga_warning">Books already linked to another saga are disabled to avoid overlaps.</string>
+    <string name="already_belongs_to_saga">Already belongs to: %1$s</string>
+    <string name="available_tag">Available</string>
+    <string name="position_in_saga_section">2. Saga position</string>
+    <string name="reading_ordinal_order">Ordinal reading order</string>
+    <string name="assigned_as_ordinal_volume">Will be assigned as %1$s installment of the timeline</string>
+    <string name="confirm_and_assign_position">Confirm and assign position</string>
 
     //CHANGE COVER
     <string name="change_cover">Change Cover</string>
@@ -173,7 +220,7 @@
     <string name="community">Community</string>
     <string name="community_description">Connect with readers and explore their libraries.</string>
     <string name="no_friends_yet_title">No friends yet</string>
-    <string name="no_friends_yet_subtitle">Find other readers to share your collections with and discover new reads together.</string>
+    <string name="no_friends_yet_subtitle">Find other readers to share your libraries with and discover new reads together.</string>
     <string name="friends_tab_title">My friends</string>
     <string name="requests_tab_title">My requests</string>
     <string name="view_library_action">View library</string>
@@ -228,12 +275,14 @@
     <string name="sync_confirmation">Are you sure you want to sync the app? If you do it, you will overwrite the data stored in another device with the data stored here.</string>
     <string name="enter_valid_url">Enter a valid URL</string>
     <string name="user_remove_confirmation">Are you sure you want to delete this friend?</string>
+    <string name="saga_remove_confirmation">Are you sure you want to delete this saga?</string>
+    <string name="book_saga_remove_confirmation">Are you sure you want to remove this book from the saga?</string>
 
     //ERRORS
     <string name="error_server">There was an error with your request. Please, try again.</string>
     <string name="error_search">You must provide a text to search.</string>
     <string name="error_no_book">There is no book with that id.</string>
-    <string name="error_resource_found">This book is already in your collection.</string>
+    <string name="error_resource_found">This book is already in your library.</string>
     <string name="error_database">There was an error with the database. Please, try again.</string>
     <string name="error_file_data">There is an error with the data format. Please, be sure data is in the correct format.</string>
 
@@ -286,7 +335,7 @@
     //OTHERS
     <string name="no_rated_description">No rated</string>
     <string name="library_ready_title">Your library is ready</string>
-    <string name="empty_library_description">The shelves are empty but full of possibilities. Add books to start building your personal collection.</string>
+    <string name="empty_library_description">The shelves are empty but full of possibilities. Add books to start building your personal library.</string>
     <string name="empty_read_library_description">The shelves are empty but full of possibilities. Read books to start building your reading habits.</string>
     <string name="explore_catalog_action">Explore catalog</string>
     <string name="no_matching_records">No matching records</string>
@@ -294,5 +343,18 @@
     <string name="connection_lost">Connection Lost</string>
     <string name="connection_lost_description">Unable to reach the external catalog. Please check your network connection and try the search again.</string>
     <string name="retry_search">Retry Search</string>
+
+    //NUMBERS
+    <string name="ordinal_first">First</string>
+    <string name="ordinal_second">Second</string>
+    <string name="ordinal_third">Third</string>
+    <string name="ordinal_fourth">Fourth</string>
+    <string name="ordinal_fifth">Fifth</string>
+    <string name="ordinal_sixth">Sixth</string>
+    <string name="ordinal_seventh">Seventh</string>
+    <string name="ordinal_eighth">Eighth</string>
+    <string name="ordinal_ninth">Ninth</string>
+    <string name="ordinal_tenth">Tenth</string>
+    <string name="ordinal_else">%1$dth</string>
 
 </resources>

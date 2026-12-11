@@ -8,6 +8,7 @@ package aragones.sergio.readercollection.data.remote.di
 import aragones.sergio.readercollection.data.di.dataModule
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
+import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
 import aragones.sergio.readercollection.data.remote.UserRemoteDataSource
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
@@ -60,6 +61,7 @@ val networkModule = module {
         }
     }
     factoryOf(::BooksRemoteDataSource)
+    factoryOf(::SagasRemoteDataSource)
     factoryOf(::UserRemoteDataSource)
     factoryOf(::ImageSearchRemoteDataSource)
     factory<ImageSearchRemoteDataSource> {

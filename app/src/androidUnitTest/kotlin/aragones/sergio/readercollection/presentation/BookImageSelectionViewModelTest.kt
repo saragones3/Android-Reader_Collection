@@ -12,6 +12,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import aragones.sergio.readercollection.data.BooksRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
+import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
 import aragones.sergio.readercollection.data.remote.model.OpenLibraryDoc
@@ -52,12 +53,14 @@ class BookImageSelectionViewModelTest {
     }
     private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
     private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
+    private val sagasLocalDataSource: SagasLocalDataSource = mockk()
     private val viewModel = BookImageSelectionViewModel(
         savedStateHandle,
         BooksRepositoryImpl(
             booksLocalDataSource,
             booksRemoteDataSource,
             imageSearchRemoteDataSource,
+            sagasLocalDataSource,
             mainDispatcherRule.testDispatcher,
         ),
     )
@@ -109,6 +112,7 @@ class BookImageSelectionViewModelTest {
                 booksLocalDataSource,
                 booksRemoteDataSource,
                 imageSearchRemoteDataSource,
+                sagasLocalDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
         )
@@ -168,6 +172,7 @@ class BookImageSelectionViewModelTest {
                 booksLocalDataSource,
                 booksRemoteDataSource,
                 imageSearchRemoteDataSource,
+                sagasLocalDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
         )
@@ -214,6 +219,7 @@ class BookImageSelectionViewModelTest {
                     booksLocalDataSource,
                     booksRemoteDataSource,
                     imageSearchRemoteDataSource,
+                    sagasLocalDataSource,
                     mainDispatcherRule.testDispatcher,
                 ),
             )

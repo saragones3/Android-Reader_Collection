@@ -12,13 +12,15 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import aragones.sergio.readercollection.presentation.account.AccountView
+import aragones.sergio.readercollection.presentation.addbooktosaga.AddBookToSagaView
 import aragones.sergio.readercollection.presentation.bookdetail.BookDetailView
 import aragones.sergio.readercollection.presentation.bookimageselection.BookImageSelectionView
 import aragones.sergio.readercollection.presentation.booklist.BookListView
-import aragones.sergio.readercollection.presentation.books.BooksView
 import aragones.sergio.readercollection.presentation.friends.FriendsView
+import aragones.sergio.readercollection.presentation.library.LibraryView
 import aragones.sergio.readercollection.presentation.login.LoginView
 import aragones.sergio.readercollection.presentation.register.RegisterView
+import aragones.sergio.readercollection.presentation.sagadetail.SagaDetailView
 import aragones.sergio.readercollection.presentation.search.SearchView
 import aragones.sergio.readercollection.presentation.settings.SettingsOption
 import aragones.sergio.readercollection.presentation.settings.SettingsView
@@ -54,12 +56,12 @@ fun NavGraphBuilder.authGraph(navController: NavHostController, navigator: Navig
 }
 
 fun NavGraphBuilder.booksGraph(navController: NavHostController) {
-    navigation<Route.Books>(startDestination = Route.BooksHome) {
-        composable<Route.BooksHome>(
+    navigation<Route.Books>(startDestination = Route.LibraryHome) {
+        composable<Route.LibraryHome>(
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None },
         ) {
-            BooksView(
+            LibraryView(
                 onBookClick = { bookId ->
                     navController.navigate(
                         Route.BookDetail(bookId),
@@ -82,6 +84,9 @@ fun NavGraphBuilder.booksGraph(navController: NavHostController) {
                 },
                 onAddBook = {
                     navController.navigate(Route.Search)
+                },
+                onSagaClick = { sagaId ->
+                    navController.navigate(Route.SagaDetail(sagaId))
                 },
             )
         }
@@ -151,6 +156,33 @@ fun NavGraphBuilder.booksGraph(navController: NavHostController) {
                         imageUrl,
                     )
                     navController.popBackStack()
+                },
+            )
+        }
+        composable<Route.SagaDetail>(
+            enterTransition = { slideIntoContainer() },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { slideOutOfContainer() },
+        ) {
+            SagaDetailView(
+                onBack = {
+                    navController.navigateUp()
+                },
+                onBookClick = { bookId ->
+                    navController.navigate(Route.BookDetail(bookId))
+                },
+                onAddBookClick = { sagaId ->
+                    navController.navigate(Route.AddBookToSaga(sagaId))
+                },
+            )
+        }
+        composable<Route.AddBookToSaga>(
+            enterTransition = { slideIntoContainer() },
+            exitTransition = { slideOutOfContainer() },
+        ) {
+            AddBookToSagaView(
+                onBack = {
+                    navController.navigateUp()
                 },
             )
         }

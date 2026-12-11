@@ -6,8 +6,10 @@
 package aragones.sergio.readercollection.presentation.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
@@ -32,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import aragones.sergio.readercollection.presentation.theme.ReaderCollectionTheme
 import aragones.sergio.readercollection.presentation.theme.titleMediumEmphasized
@@ -251,20 +254,29 @@ fun SecondaryTextButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+    typography: TextStyle = MaterialTheme.typography.labelLarge,
+    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
     painter: AccessibilityPainter? = null,
 ) {
-    TextButton(onClick = onClick, modifier = modifier.widthIn(max = 320.dp)) {
+    TextButton(
+        onClick = onClick,
+        modifier = modifier.widthIn(max = 320.dp),
+        contentPadding = contentPadding,
+    ) {
         painter?.let {
             Icon(
                 painter = it.painter,
                 contentDescription = it.contentDescription,
+                tint = color,
+                modifier = Modifier.size(16.dp),
             )
             Spacer(Modifier.width(8.dp))
         }
         Text(
             text = text,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            style = typography,
+            color = color,
             maxLines = 1,
         )
     }

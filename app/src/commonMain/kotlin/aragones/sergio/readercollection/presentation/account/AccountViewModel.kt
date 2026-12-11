@@ -8,9 +8,12 @@ package aragones.sergio.readercollection.presentation.account
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import aragones.sergio.readercollection.domain.BooksRepository
+import aragones.sergio.readercollection.domain.SagasRepository
 import aragones.sergio.readercollection.domain.UserRepository
 import aragones.sergio.readercollection.domain.model.ErrorModel
 import com.aragones.sergio.util.Constants
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -24,6 +27,7 @@ import reader_collection.app.generated.resources.verify_email_message
 
 class AccountViewModel(
     private val booksRepository: BooksRepository,
+    private val sagasRepository: SagasRepository,
     private val userRepository: UserRepository,
 ) : ViewModel() {
 
@@ -140,8 +144,13 @@ class AccountViewModel(
     //endregion
 
     //region Private methods
-    private suspend fun resetDatabase() {
-        booksRepository.resetTable().fold(
+    private suspend fun CoroutineScope.resetDatabase() {
+        val booksJob = async { booksRepository.resetTable() }
+        val sagasJob = async { sagasRepository.resetTable() }
+        runCatching {
+            booksJob.await().getOrThrow()
+            sagasJob.await().getOrThrow()
+        }.fold(
             onSuccess = {
                 state.update { it.copy(isLoading = false) }
                 logOut.value = true

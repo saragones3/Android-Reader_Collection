@@ -3,12 +3,13 @@
  * Created by Sergio Aragonés on 28/12/2024
  */
 
-package aragones.sergio.readercollection.presentation.books
+package aragones.sergio.readercollection.presentation.library
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,9 +28,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material3.Badge
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -46,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -57,9 +63,10 @@ import aragones.sergio.readercollection.data.remote.model.STATES
 import aragones.sergio.readercollection.domain.model.Book
 import aragones.sergio.readercollection.domain.model.Books
 import aragones.sergio.readercollection.presentation.components.BooksSection
+import aragones.sergio.readercollection.presentation.components.CustomCard
 import aragones.sergio.readercollection.presentation.components.CustomCircularProgressIndicator
 import aragones.sergio.readercollection.presentation.components.CustomFilterChip
-import aragones.sergio.readercollection.presentation.components.CustomPreviewLightDark
+import aragones.sergio.readercollection.presentation.components.CustomPreviewLightDarkLong
 import aragones.sergio.readercollection.presentation.components.CustomToolbar
 import aragones.sergio.readercollection.presentation.components.EmptyStateCard
 import aragones.sergio.readercollection.presentation.components.ListButton
@@ -67,37 +74,47 @@ import aragones.sergio.readercollection.presentation.components.MainActionButton
 import aragones.sergio.readercollection.presentation.components.NoResultsStateCard
 import aragones.sergio.readercollection.presentation.components.ReadingBookItem
 import aragones.sergio.readercollection.presentation.components.SearchBar
+import aragones.sergio.readercollection.presentation.components.SecondaryButton
+import aragones.sergio.readercollection.presentation.components.SecondaryCustomCard
 import aragones.sergio.readercollection.presentation.components.StateCardData
 import aragones.sergio.readercollection.presentation.components.TopAppBarIcon
+import aragones.sergio.readercollection.presentation.components.VerticalBookItem
 import aragones.sergio.readercollection.presentation.components.withDescription
 import aragones.sergio.readercollection.presentation.theme.AppUiProvider.getScreenWidth
 import aragones.sergio.readercollection.presentation.theme.ReaderCollectionTheme
 import aragones.sergio.readercollection.presentation.theme.headlineSmallEmphasized
+import aragones.sergio.readercollection.presentation.theme.labelSmallEmphasized
+import aragones.sergio.readercollection.presentation.theme.titleLargeEmphasized
+import aragones.sergio.readercollection.presentation.theme.titleMediumEmphasized
 import com.aragones.sergio.util.BookState
 import com.aragones.sergio.util.Constants
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import reader_collection.app.generated.resources.Res
 import reader_collection.app.generated.resources.accept
+import reader_collection.app.generated.resources.add_book
+import reader_collection.app.generated.resources.create_saga_action
 import reader_collection.app.generated.resources.empty_library_description
+import reader_collection.app.generated.resources.empty_saga_description
+import reader_collection.app.generated.resources.empty_saga_title
+import reader_collection.app.generated.resources.empty_sagas_description
 import reader_collection.app.generated.resources.explore_catalog_action
 import reader_collection.app.generated.resources.go_to_add_new_book
 import reader_collection.app.generated.resources.ic_save_book
 import reader_collection.app.generated.resources.image_user_reading
+import reader_collection.app.generated.resources.new_saga
 import reader_collection.app.generated.resources.not_reading_anything_yet
 import reader_collection.app.generated.resources.pending
 import reader_collection.app.generated.resources.read
 import reader_collection.app.generated.resources.search_in_library
 import reader_collection.app.generated.resources.sort_books
-import reader_collection.app.generated.resources.title_books
-import reader_collection.app.generated.resources.title_books_count
+import reader_collection.app.generated.resources.title_library
+import reader_collection.app.generated.resources.title_sagas
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BooksScreen(
-    state: BooksUiState,
+fun LibraryScreen(
+    state: LibraryUiState,
     onSortClick: () -> Unit,
     onSearch: (String) -> Unit,
     onBookClick: (String) -> Unit,
@@ -106,33 +123,27 @@ fun BooksScreen(
     onSwitchToRight: (Int) -> Unit,
     onBookStateChange: (Book) -> Unit,
     onAddBook: () -> Unit,
+    onSagaClick: (String) -> Unit,
+    onCreateSagaClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val sheetState = rememberModalBottomSheetState()
-    val coroutineScope = rememberCoroutineScope()
-    var selectedBook by remember { mutableStateOf<Book?>(null) }
-    var selectedState by remember { mutableStateOf<String?>(null) }
     val scrollState = rememberScrollState()
 
     Box(modifier = modifier.fillMaxSize()) {
         Column {
-            BooksToolbar(state, scrollState, onSortClick)
-            BooksScreenContent(
+            LibraryToolbar(scrollState, onSortClick)
+            LibraryScreenContent(
                 state = state,
                 scrollState = scrollState,
                 onSearch = onSearch,
                 onBookClick = onBookClick,
-                onLongClickBook = { book ->
-                    selectedBook = book
-                    selectedState = book.state
-                    coroutineScope.launch {
-                        sheetState.show()
-                    }
-                },
+                onBookStateChange = onBookStateChange,
                 onShowAll = onShowAll,
                 onSwitchToLeft = onSwitchToLeft,
                 onSwitchToRight = onSwitchToRight,
                 onAddBook = onAddBook,
+                onSagaClick = onSagaClick,
+                onCreateSagaClick = onCreateSagaClick,
             )
         }
         ListButton(
@@ -142,51 +153,24 @@ fun BooksScreen(
             modifier = Modifier.align(Alignment.BottomEnd),
         )
     }
-    if (sheetState.isVisible) {
-        ModalBottomSheet(
-            onDismissRequest = {},
-            modifier = modifier,
-            sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.background,
-        ) {
-            selectedBook?.let { book ->
-                BottomSheetContent(
-                    title = book.title ?: "",
-                    bookState = selectedState,
-                    onStateClick = { newState ->
-                        selectedState = newState
-                    },
-                    onDone = {
-                        if (selectedState != book.state) {
-                            val modifiedBook = book.copy(state = selectedState)
-                            onBookStateChange(modifiedBook)
-                        }
-                        coroutineScope.launch {
-                            sheetState.hide()
-                            selectedState = null
-                            selectedBook = null
-                        }
-                    },
-                )
-            }
-        }
-    }
     if (state.isLoading) {
         CustomCircularProgressIndicator()
     }
 }
 
 @Composable
-private fun BooksScreenContent(
-    state: BooksUiState,
+private fun LibraryScreenContent(
+    state: LibraryUiState,
     scrollState: ScrollState,
     onSearch: (String) -> Unit,
     onBookClick: (String) -> Unit,
-    onLongClickBook: (Book) -> Unit,
+    onBookStateChange: (Book) -> Unit,
     onShowAll: (String) -> Unit,
     onSwitchToLeft: (Int) -> Unit,
     onSwitchToRight: (Int) -> Unit,
     onAddBook: () -> Unit,
+    onSagaClick: (String) -> Unit,
+    onCreateSagaClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -209,7 +193,7 @@ private fun BooksScreenContent(
         )
         Spacer(Modifier.height(16.dp))
         when (state) {
-            is BooksUiState.Empty -> if (state.query.isEmpty()) {
+            is LibraryUiState.Empty -> if (state.query.isEmpty()) {
                 EmptyStateCard(
                     subtitle = stringResource(Res.string.empty_library_description),
                     modifier = Modifier
@@ -230,14 +214,17 @@ private fun BooksScreenContent(
                         }.padding(vertical = 24.dp),
                 )
             }
-            is BooksUiState.Success -> BooksComponent(
+            is LibraryUiState.Success -> LibraryComponent(
                 books = state.books,
+                sagas = state.sagas,
                 query = state.query,
                 onBookClick = onBookClick,
-                onLongClickBook = onLongClickBook,
+                onBookStateChange = onBookStateChange,
                 onShowAll = onShowAll,
                 onSwitchToLeft = onSwitchToLeft,
                 onSwitchToRight = onSwitchToRight,
+                onSagaClick = onSagaClick,
+                onCreateSagaClick = onCreateSagaClick,
                 modifier = Modifier.fillMaxSize().semantics {
                     liveRegion = LiveRegionMode.Polite
                 },
@@ -248,8 +235,7 @@ private fun BooksScreenContent(
 }
 
 @Composable
-private fun BooksToolbar(
-    state: BooksUiState,
+private fun LibraryToolbar(
     scrollState: ScrollState,
     onSortClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -262,22 +248,9 @@ private fun BooksToolbar(
             }
         }
     }
-    val subtitle = when (state) {
-        is BooksUiState.Empty -> pluralStringResource(
-            Res.plurals.title_books_count,
-            0,
-            0,
-        )
-        is BooksUiState.Success -> pluralStringResource(
-            Res.plurals.title_books_count,
-            state.books.books.size,
-            state.books.books.size,
-        )
-    }
     CustomToolbar(
-        title = stringResource(Res.string.title_books),
+        title = stringResource(Res.string.title_library),
         modifier = modifier.shadow(elevation),
-        subtitle = subtitle,
         backgroundColor = MaterialTheme.colorScheme.background,
         actions = {
             TopAppBarIcon(
@@ -289,20 +262,36 @@ private fun BooksToolbar(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BooksComponent(
+private fun LibraryComponent(
     books: Books,
+    sagas: SagasUi,
     query: String,
     onBookClick: (String) -> Unit,
-    onLongClickBook: (Book) -> Unit,
+    onBookStateChange: (Book) -> Unit,
     onShowAll: (String) -> Unit,
     onSwitchToLeft: (Int) -> Unit,
     onSwitchToRight: (Int) -> Unit,
+    onSagaClick: (String) -> Unit,
+    onCreateSagaClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val readingBooks = books.books.filter { it.isReading() }
     val pendingBooks = books.books.filter { it.isPending() }.sortedBy { it.priority }
     val readBooks = books.books.filter { !it.isReading() && !it.isPending() }
+
+    val sheetState = rememberModalBottomSheetState()
+    val coroutineScope = rememberCoroutineScope()
+    var selectedBook by remember { mutableStateOf<Book?>(null) }
+    var selectedState by remember { mutableStateOf<String?>(null) }
+    val onLongClickBook: (Book) -> Unit = { book ->
+        selectedBook = book
+        selectedState = book.state
+        coroutineScope.launch {
+            sheetState.show()
+        }
+    }
 
     Column(modifier) {
         ReadingBooksSection(
@@ -333,9 +322,44 @@ private fun BooksComponent(
                 onShowAll(BookState.READ)
             }.takeIf { readBooks.size > Constants.BOOKS_TO_SHOW },
             onBookClick = onBookClick,
-            showDivider = false,
+            showDivider = sagas.sagas.isNotEmpty(),
             onLongClickBook = onLongClickBook,
         )
+        SagasSection(
+            sagas = sagas,
+            onSagaClick = onSagaClick,
+            onBookClick = onBookClick,
+            onCreateSagaClick = onCreateSagaClick,
+        )
+    }
+
+    if (sheetState.isVisible) {
+        ModalBottomSheet(
+            onDismissRequest = {},
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.background,
+        ) {
+            selectedBook?.let { book ->
+                BottomSheetContent(
+                    title = book.title ?: "",
+                    bookState = selectedState,
+                    onStateClick = { newState ->
+                        selectedState = newState
+                    },
+                    onDone = {
+                        if (selectedState != book.state) {
+                            val modifiedBook = book.copy(state = selectedState)
+                            onBookStateChange(modifiedBook)
+                        }
+                        coroutineScope.launch {
+                            sheetState.hide()
+                            selectedState = null
+                            selectedBook = null
+                        }
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -455,13 +479,179 @@ private fun BottomSheetContent(
     }
 }
 
-@CustomPreviewLightDark
 @Composable
-fun BooksScreenPreview(
-    @PreviewParameter(BooksScreenPreviewParameterProvider::class) state: BooksUiState,
+private fun SagasSection(
+    sagas: SagasUi,
+    onSagaClick: (String) -> Unit,
+    onBookClick: (String) -> Unit,
+    onCreateSagaClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(Res.string.title_sagas),
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                color = MaterialTheme.colorScheme.primary,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Badge(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.secondary,
+            ) {
+                Text(
+                    text = sagas.sagas.size.toString(),
+                    style = MaterialTheme.typography.labelSmallEmphasized,
+                    modifier = Modifier.padding(4.dp),
+                )
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            SecondaryButton(
+                text = stringResource(Res.string.new_saga),
+                onClick = onCreateSagaClick,
+                startPainter = rememberVectorPainter(Icons.Default.Add).withDescription(null),
+            )
+        }
+        if (sagas.sagas.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Column(
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                sagas.sagas.forEach { saga ->
+                    SagaCardItem(
+                        saga = saga,
+                        onSagaClick = { onSagaClick(saga.id) },
+                        onBookClick = onBookClick,
+                        onAddBookClick = { onSagaClick(saga.id) },
+                    )
+                }
+            }
+        } else {
+            EmptyStateCard(
+                subtitle = stringResource(Res.string.empty_sagas_description),
+                modifier = Modifier
+                    .semantics {
+                        liveRegion = LiveRegionMode.Polite
+                    }.padding(vertical = 24.dp),
+                action = StateCardData.Action(
+                    title = stringResource(Res.string.create_saga_action),
+                    onClick = onCreateSagaClick,
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SagaCardItem(
+    saga: SagaUi,
+    onSagaClick: () -> Unit,
+    onBookClick: (String) -> Unit,
+    onAddBookClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CustomCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onSagaClick() },
+    ) {
+        Text(
+            text = saga.name,
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+        if (saga.author.isNotBlank()) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = saga.author,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        SagaCardContent(
+            books = saga.books,
+            onBookClick = onBookClick,
+            onAddBookClick = onAddBookClick,
+        )
+    }
+}
+
+@Composable
+private fun SagaCardContent(
+    books: Books,
+    onBookClick: (String) -> Unit,
+    onAddBookClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (books.books.isNotEmpty()) {
+        LazyRow(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(books.books, key = { it.id }) { book ->
+                VerticalBookItem(
+                    book = book,
+                    isSwitchLeftIconEnabled = false,
+                    isSwitchRightIconEnabled = false,
+                    onClick = { onBookClick(book.id) },
+                    onSwitchToLeft = {},
+                    onSwitchToRight = {},
+                    onLongClick = {},
+                )
+            }
+        }
+    } else {
+        EmptySagaContent(onAddBookClick, modifier)
+    }
+}
+
+@Composable
+private fun EmptySagaContent(onAddBookClick: () -> Unit, modifier: Modifier = Modifier) {
+    SecondaryCustomCard(modifier = modifier) {
+        Icon(
+            painter = rememberVectorPainter(Icons.Default.Book),
+            contentDescription = stringResource(Res.string.new_saga),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(Res.string.empty_saga_title),
+            style = MaterialTheme.typography.titleMediumEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(Res.string.empty_saga_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.tertiary,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        SecondaryButton(
+            text = stringResource(Res.string.add_book),
+            onClick = onAddBookClick,
+            startPainter = rememberVectorPainter(Icons.Default.Add)
+                .withDescription(null),
+        )
+    }
+}
+
+@CustomPreviewLightDarkLong
+@Composable
+fun LibraryScreenPreview(
+    @PreviewParameter(LibraryScreenPreviewParameterProvider::class) state: LibraryUiState,
 ) {
     ReaderCollectionTheme {
-        BooksScreen(
+        LibraryScreen(
             state = state,
             onSortClick = {},
             onSearch = {},
@@ -471,53 +661,73 @@ fun BooksScreenPreview(
             onSwitchToRight = {},
             onBookStateChange = {},
             onAddBook = {},
+            onSagaClick = {},
+            onCreateSagaClick = {},
             modifier = Modifier.background(MaterialTheme.colorScheme.background),
         )
     }
 }
 
-private class BooksScreenPreviewParameterProvider : PreviewParameterProvider<BooksUiState> {
+private class LibraryScreenPreviewParameterProvider : PreviewParameterProvider<LibraryUiState> {
 
-    override val values: Sequence<BooksUiState>
+    private val seed = Books(
+        listOf(
+            Book("1").copy(
+                title = "Reading book",
+                authors = listOf("Author"),
+                rating = 5.0,
+                state = BookState.READING,
+            ),
+            Book("2").copy(
+                title = "Reading book with large title",
+                authors = listOf("Author"),
+                rating = 5.0,
+                state = BookState.READING,
+            ),
+            Book("3").copy(
+                title = "Pending book",
+                state = BookState.PENDING,
+            ),
+            Book("4").copy(
+                title = "Pending book with large title",
+                authors = listOf("Author"),
+                state = BookState.PENDING,
+            ),
+            Book("5").copy(
+                title = "Read book with large title",
+                state = BookState.READ,
+            ),
+            Book("6").copy(
+                title = "Read book",
+                state = BookState.READ,
+            ),
+        ),
+    )
+
+    override val values: Sequence<LibraryUiState>
         get() = sequenceOf(
-            BooksUiState.Success(
-                books = Books(
-                    listOf(
-                        Book("1").copy(
-                            title = "Reading book",
-                            authors = listOf("Author"),
-                            rating = 5.0,
-                            state = BookState.READING,
+            LibraryUiState.Success(
+                books = seed,
+                sagas = SagasUi(
+                    sagas = listOf(
+                        SagaUi(
+                            id = "1",
+                            name = "Saga 1",
+                            author = "Author of saga 1",
+                            books = seed,
                         ),
-                        Book("2").copy(
-                            title = "Reading book with large title",
-                            authors = listOf("Author"),
-                            rating = 5.0,
-                            state = BookState.READING,
-                        ),
-                        Book("3").copy(
-                            title = "Pending book",
-                            state = BookState.PENDING,
-                        ),
-                        Book("4").copy(
-                            title = "Pending book with large title",
-                            authors = listOf("Author"),
-                            state = BookState.PENDING,
-                        ),
-                        Book("5").copy(
-                            title = "Read book with large title",
-                            state = BookState.READ,
-                        ),
-                        Book("6").copy(
-                            title = "Read book",
-                            state = BookState.READ,
+                        SagaUi(
+                            id = "2",
+                            name = "Saga 2",
+                            author = "Author of saga 2",
+                            books = Books(),
                         ),
                     ),
                 ),
                 isLoading = false,
                 query = "",
             ),
-            BooksUiState.Success(
+            LibraryUiState.Success(
                 books = Books(
                     listOf(
                         Book("1").copy(
@@ -532,10 +742,11 @@ private class BooksScreenPreviewParameterProvider : PreviewParameterProvider<Boo
                         ),
                     ),
                 ),
+                sagas = SagasUi(),
                 isLoading = true,
                 query = "text",
             ),
-            BooksUiState.Success(
+            LibraryUiState.Success(
                 books = Books(
                     listOf(
                         Book("1").copy(
@@ -550,10 +761,11 @@ private class BooksScreenPreviewParameterProvider : PreviewParameterProvider<Boo
                         ),
                     ),
                 ),
+                sagas = SagasUi(),
                 isLoading = true,
                 query = "text",
             ),
-            BooksUiState.Success(
+            LibraryUiState.Success(
                 books = Books(
                     listOf(
                         Book("1").copy(
@@ -568,10 +780,11 @@ private class BooksScreenPreviewParameterProvider : PreviewParameterProvider<Boo
                         ),
                     ),
                 ),
+                sagas = SagasUi(),
                 isLoading = true,
                 query = "text",
             ),
-            BooksUiState.Empty(query = "", isLoading = false),
-            BooksUiState.Empty(query = "text", isLoading = true),
+            LibraryUiState.Empty(query = "", isLoading = false),
+            LibraryUiState.Empty(query = "text", isLoading = true),
         )
 }

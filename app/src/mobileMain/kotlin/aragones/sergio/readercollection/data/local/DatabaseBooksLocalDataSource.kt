@@ -31,6 +31,11 @@ class DatabaseBooksLocalDataSource(
             books.map { it.toDomain() }
         }
 
+    override fun getBooksBySaga(sagaId: String): Flow<List<Book>> =
+        booksLocalDataSource.getBooksBySaga(sagaId).map { books ->
+            books.map { it.toDomain() }
+        }
+
     override suspend fun importDataFrom(books: List<Book>) = booksLocalDataSource.importDataFrom(
         books.map {
             it.toLocalData()
