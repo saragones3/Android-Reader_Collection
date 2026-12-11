@@ -17,7 +17,6 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -292,7 +291,6 @@ class FirebaseProviderAndroid(
         .await()
         .toMap()
 
-    @OptIn(ExperimentalTime::class)
     override suspend fun syncBooks(
         uuid: String,
         booksToSave: List<BookResponse>,
@@ -422,7 +420,6 @@ class FirebaseProviderAndroid(
     //endregion
 
     //region Private methods
-    @OptIn(ExperimentalTime::class)
     private fun DocumentSnapshot.toMap(): Map<String, Any?> = mapOf(
         "title" to getString("title"),
         "subtitle" to getString("subtitle"),
@@ -448,12 +445,10 @@ class FirebaseProviderAndroid(
         "sagaPosition" to get("sagaPosition"),
     )
 
-    @OptIn(ExperimentalTime::class)
     private fun Timestamp?.toInstant(): Instant? = this?.let {
         Instant.fromEpochSeconds(it.seconds, it.nanoseconds)
     }
 
-    @OptIn(ExperimentalTime::class)
     private fun Instant?.toTimestamp(): Timestamp? = this?.let {
         Timestamp(it.epochSeconds, it.nanosecondsOfSecond)
     }

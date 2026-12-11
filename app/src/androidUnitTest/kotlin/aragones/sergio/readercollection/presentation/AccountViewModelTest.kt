@@ -3,8 +3,7 @@
  * Created by Sergio Aragonés on 8/10/2025
  */
 
-@file:OptIn(ExperimentalCoroutinesApi::class)
-@file:Suppress("ktlint:standard:max-line-length")
+@file:Suppress("ktlint:standard:max-line-length", "UnusedFlow")
 
 package aragones.sergio.readercollection.presentation
 
@@ -38,7 +37,6 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule

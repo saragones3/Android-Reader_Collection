@@ -3,7 +3,6 @@
  * Created by Sergio Aragonés on 17/9/2026
  */
 
-@file:OptIn(ExperimentalCoroutinesApi::class)
 @file:Suppress("ktlint:standard:max-line-length")
 
 package aragones.sergio.readercollection.presentation
@@ -29,7 +28,6 @@ import io.mockk.just
 import io.mockk.mockk
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule

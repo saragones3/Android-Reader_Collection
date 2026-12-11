@@ -181,7 +181,7 @@ class SagaDaoTest {
     fun testGetNoSagas() = runTest {
         val sagas = sagaDao.getAllSagas().first()
 
-        assertEquals(listOf<Saga>(), sagas)
+        assertEquals(listOf(), sagas)
     }
 
     @Named(

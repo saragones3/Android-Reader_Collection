@@ -3,7 +3,7 @@
  * Created by Sergio Aragonés on 19/6/2026
  */
 
-@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+@file:OptIn(ExperimentalWasmJsInterop::class)
 
 package aragones.sergio.readercollection.data.remote
 

@@ -31,11 +31,11 @@ class SettingsViewModel(
 
     //region Private properties
     val state: StateFlow<SettingsUiState>
-        field = MutableStateFlow<SettingsUiState>(SettingsUiState.empty())
+        field = MutableStateFlow(SettingsUiState.empty())
     val relaunch: StateFlow<Boolean>
-        field = MutableStateFlow<Boolean>(false)
+        field = MutableStateFlow(false)
     val logOut: StateFlow<Boolean>
-        field = MutableStateFlow<Boolean>(false)
+        field = MutableStateFlow(false)
     val infoDialogMessageId: StateFlow<StringResource?>
         field = MutableStateFlow<StringResource?>(null)
     val confirmationDialogMessageId: StateFlow<StringResource?>

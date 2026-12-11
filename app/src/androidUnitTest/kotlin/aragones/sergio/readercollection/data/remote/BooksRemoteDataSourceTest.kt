@@ -3,7 +3,7 @@
  * Created by Sergio Aragonés on 16/9/2025
  */
 
-@file:Suppress("ktlint:standard:max-line-length")
+@file:Suppress("ktlint:standard:max-line-length", "UnusedFlow")
 
 package aragones.sergio.readercollection.data.remote
 

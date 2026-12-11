@@ -35,7 +35,7 @@ class LoginViewModel(
 
     //region Private properties
     val state: State<LoginUiState>
-        field = mutableStateOf<LoginUiState>(
+        field = mutableStateOf(
             LoginUiState.empty().copy(
                 username = userRepository.usernameOrEmail,
             ),
@@ -43,7 +43,7 @@ class LoginViewModel(
     val loginError: StateFlow<ErrorModel?>
         field = MutableStateFlow<ErrorModel?>(null)
     val loginSuccess: StateFlow<Boolean>
-        field = MutableStateFlow<Boolean>(false)
+        field = MutableStateFlow(false)
     //endregion
 
     //region Public methods

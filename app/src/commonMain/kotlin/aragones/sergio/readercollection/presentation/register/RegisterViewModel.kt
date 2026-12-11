@@ -32,13 +32,13 @@ class RegisterViewModel(
 
     //region Private properties
     val state: State<RegisterUiState>
-        field = mutableStateOf<RegisterUiState>(RegisterUiState.empty())
+        field = mutableStateOf(RegisterUiState.empty())
     val registerError: StateFlow<ErrorModel?>
         field = MutableStateFlow<ErrorModel?>(null)
     val infoDialogMessageId: StateFlow<StringResource?>
         field = MutableStateFlow<StringResource?>(null)
     val registerSuccess: StateFlow<Boolean>
-        field = MutableStateFlow<Boolean>(false)
+        field = MutableStateFlow(false)
     //endregion
 
     //region Public methods

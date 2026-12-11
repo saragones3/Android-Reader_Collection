@@ -205,7 +205,7 @@ class BookDaoTest {
     fun testGetNoBooks() = runTest {
         val books = bookDao.getAllBooks().first()
 
-        assertEquals(listOf<Book>(), books)
+        assertEquals(listOf(), books)
     }
 
     @Named(
@@ -243,7 +243,7 @@ class BookDaoTest {
 
         val books = bookDao.getReadBooks().first()
 
-        assertEquals(listOf<Book>(), books)
+        assertEquals(listOf(), books)
     }
 
     @Named(

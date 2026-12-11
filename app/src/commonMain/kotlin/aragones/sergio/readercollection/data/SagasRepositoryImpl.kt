@@ -134,7 +134,6 @@ class SagasRepositoryImpl(
             }
             sagasLocalDataSource.deleteSagas(listOf(saga))
         }
-        Result.success(Unit)
     }
 
     override suspend fun addBookToSaga(

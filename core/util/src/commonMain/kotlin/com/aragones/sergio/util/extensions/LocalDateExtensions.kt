@@ -7,7 +7,6 @@ package com.aragones.sergio.util.extensions
 
 import com.aragones.sergio.util.Constants
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -30,17 +29,14 @@ fun LocalDate?.toString(format: String? = null): String? {
     }
 }
 
-@OptIn(ExperimentalTime::class)
 fun LocalDate?.toLong(): Long? =
     this?.atStartOfDayIn(TimeZone.currentSystemDefault())?.toEpochMilliseconds()
 
-@OptIn(ExperimentalTime::class)
 fun currentLocalDate(): LocalDate = Clock.System
     .now()
     .toLocalDateTime(TimeZone.currentSystemDefault())
     .date
 
-@OptIn(ExperimentalTime::class)
 fun currentTime(): Long = Clock.System.now().toEpochMilliseconds()
 
 fun LocalDate?.getYear(): Int = this?.year ?: currentLocalDate().year
