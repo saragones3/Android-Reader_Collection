@@ -1,7 +1,7 @@
 [versions]
 jdk = "21"
 sdk-compile = "37"
-sdk-min = "23"
+sdk-min = "27"
 sdk-target = "37"
 
 agp = "9.4.0"
