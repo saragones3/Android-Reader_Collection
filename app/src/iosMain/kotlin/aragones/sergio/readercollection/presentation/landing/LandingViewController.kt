@@ -27,6 +27,7 @@ import aragones.sergio.readercollection.presentation.MainView
 import aragones.sergio.readercollection.presentation.MainViewModel
 import aragones.sergio.readercollection.presentation.di.initKoin
 import aragones.sergio.readercollection.presentation.navigation.Navigator
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -56,7 +57,7 @@ fun LandingViewController(firebaseProvider: FirebaseProvider) = ComposeUIViewCon
             } else {
                 view = null
                 coroutineScope.launch {
-                    delay(1_000)
+                    delay(1.seconds)
                     view = View.MAIN
                 }
             }

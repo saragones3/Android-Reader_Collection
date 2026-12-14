@@ -37,7 +37,7 @@ class BookDetailViewModel(
     private lateinit var currentBook: Book
     private lateinit var savedBooks: List<Book>
     val state: StateFlow<BookDetailUiState>
-        field = MutableStateFlow<BookDetailUiState>(
+        field = MutableStateFlow(
             BookDetailUiState(
                 book = null,
                 isAlreadySaved = true,

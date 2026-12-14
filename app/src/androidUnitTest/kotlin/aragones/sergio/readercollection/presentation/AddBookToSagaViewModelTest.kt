@@ -3,6 +3,8 @@
  * Created by Sergio Aragonés on 9/12/2026
  */
 
+@file:Suppress("ktlint:standard:max-line-length", "UnusedFlow")
+
 package aragones.sergio.readercollection.presentation
 
 import androidx.lifecycle.SavedStateHandle

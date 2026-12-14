@@ -124,7 +124,8 @@ fun NavGraphBuilder.booksGraph(navController: NavHostController) {
         }
         composable<Route.BookDetail>(
             enterTransition = { slideIntoContainer() },
-            exitTransition = { slideOutOfContainer() },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { slideOutOfContainer() },
         ) { backStackEntry ->
             BookDetailView(
                 onBack = {

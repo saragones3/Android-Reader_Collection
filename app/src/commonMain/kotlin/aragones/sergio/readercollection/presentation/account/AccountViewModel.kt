@@ -33,7 +33,7 @@ class AccountViewModel(
 
     //region Properties
     val state: StateFlow<AccountUiState>
-        field = MutableStateFlow<AccountUiState>(
+        field = MutableStateFlow(
             AccountUiState.empty().copy(
                 username = userRepository.username,
                 email = userRepository.userData.email,
@@ -43,7 +43,7 @@ class AccountViewModel(
     val profileError: StateFlow<ErrorModel?>
         field = MutableStateFlow<ErrorModel?>(null)
     val logOut: StateFlow<Boolean>
-        field = MutableStateFlow<Boolean>(false)
+        field = MutableStateFlow(false)
     val confirmationDialogMessageId: StateFlow<StringResource?>
         field = MutableStateFlow<StringResource?>(null)
     val infoDialogMessageId: StateFlow<StringResource?>

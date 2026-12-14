@@ -42,7 +42,7 @@ class LibraryViewModel(
             LibraryUiState.Empty(query = "", isLoading = false),
         )
     val sortingPickerState: StateFlow<UiSortingPickerState>
-        field = MutableStateFlow<UiSortingPickerState>(
+        field = MutableStateFlow(
             UiSortingPickerState(
                 show = false,
                 sortParam = userRepository.sortParam,

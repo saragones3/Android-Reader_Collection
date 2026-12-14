@@ -249,12 +249,11 @@ fun HorizontalBarChart(entries: Entries, onEntrySelected: (String) -> Unit) {
             entries.entries.reversed().forEachIndexed { index, entry ->
                 val normalizedWidth = (entry.size / maxVal) * chartWidth
                 val animatedWidth = normalizedWidth * animProgress.value
-                val x = labelAreaWidth
                 val y = index * barHeight + barSpacing / 2
 
                 drawRoundRect(
                     color = colorPrimary,
-                    topLeft = Offset(x, y),
+                    topLeft = Offset(labelAreaWidth, y),
                     size = Size(animatedWidth, actualBarHeight),
                     cornerRadius = CornerRadius(3.dp.toPx()),
                 )
@@ -285,7 +284,7 @@ fun HorizontalBarChart(entries: Entries, onEntrySelected: (String) -> Unit) {
                     drawText(
                         textLayoutResult = valueMeasured,
                         topLeft = Offset(
-                            x + animatedWidth + 6.dp.toPx(),
+                            labelAreaWidth + animatedWidth + 6.dp.toPx(),
                             y + (actualBarHeight - valueMeasured.size.height) / 2,
                         ),
                     )

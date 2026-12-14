@@ -178,13 +178,11 @@ class BooksRepositoryImpl(
         if (book != null) {
             booksLocalDataSource.deleteBooks(listOf(book))
         }
-        Result.success(Unit)
     }
 
     override suspend fun resetTable(): Result<Unit> = runCatching {
         val books = booksLocalDataSource.getAllBooks().firstOrNull().orEmpty()
         booksLocalDataSource.deleteBooks(books)
-        Result.success(Unit)
     }
 
     override suspend fun searchBooks(

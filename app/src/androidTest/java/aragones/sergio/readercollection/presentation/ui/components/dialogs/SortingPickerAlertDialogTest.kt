@@ -75,7 +75,7 @@ class SortingPickerAlertDialogTest {
         lateinit var title: String
         lateinit var acceptText: String
         lateinit var cancelText: String
-        var sortParamIndexSelected = -1
+        var sortParamIndexSelected: Int
         lateinit var sortParamSelected: String
         lateinit var sortOrderSelected: String
         composeTestRule.setContent {

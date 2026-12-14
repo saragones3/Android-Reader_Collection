@@ -45,7 +45,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -1562,7 +1561,6 @@ class FirebaseProviderTest {
         every { task.exception } returns exception
     }
 
-    @OptIn(ExperimentalTime::class)
     private fun givenGetBookSuccess(userId: String, bookId: String, book: BookResponse?) {
         val collectionReference = getBooks(userId)
         val documentReference = mockk<DocumentReference>()
