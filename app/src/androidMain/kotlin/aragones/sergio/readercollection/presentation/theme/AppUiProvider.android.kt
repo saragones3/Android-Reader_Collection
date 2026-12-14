@@ -79,7 +79,8 @@ actual object AppUiProvider {
 
     @Composable
     actual fun getScreenWidth(): Int = with(LocalDensity.current) {
-        LocalWindowInfo.current.containerSize.width.toDp()
+        LocalWindowInfo.current.containerSize.width
+            .toDp()
     }.value.toInt()
 
     @SuppressLint("ComposableNaming")

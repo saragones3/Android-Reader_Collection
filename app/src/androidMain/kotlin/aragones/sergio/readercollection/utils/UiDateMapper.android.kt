@@ -5,7 +5,6 @@
 
 package aragones.sergio.readercollection.utils
 
-import android.os.Build
 import com.aragones.sergio.util.Constants
 import com.aragones.sergio.util.extensions.getMonthNumber
 import com.aragones.sergio.util.extensions.toLocalDate
@@ -57,12 +56,12 @@ actual object UiDateMapper {
     }
 
     actual fun Int.toMonthName(language: String): String = Month
-            .of(this)
-            .getDisplayName(
-                TextStyle.FULL,
-                Locale.forLanguageTag(language),
-            ).lowercase()
-            .replaceFirstChar { it.uppercase() } + ","
+        .of(this)
+        .getDisplayName(
+            TextStyle.FULL,
+            Locale.forLanguageTag(language),
+        ).lowercase()
+        .replaceFirstChar { it.uppercase() } + ","
 
     actual fun getMonthNumberFromName(name: String, language: String): Int = name
         .toDate("MMM", language)
