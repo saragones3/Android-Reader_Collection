@@ -55,6 +55,8 @@ class BookDaoTest {
         language = null,
         state = "PENDING",
         priority = -1,
+        sagaId = null,
+        sagaPosition = -1,
     )
 
     @BeforeTest
@@ -203,7 +205,7 @@ class BookDaoTest {
     fun testGetNoBooks() = runTest {
         val books = bookDao.getAllBooks().first()
 
-        assertEquals(listOf<Book>(), books)
+        assertEquals(listOf(), books)
     }
 
     @Named(
@@ -241,7 +243,7 @@ class BookDaoTest {
 
         val books = bookDao.getReadBooks().first()
 
-        assertEquals(listOf<Book>(), books)
+        assertEquals(listOf(), books)
     }
 
     @Named(
@@ -276,12 +278,50 @@ class BookDaoTest {
         assertEquals(null, fetchedBook)
     }
 
+    @Named(
+        """
+        GIVEN multiple books with different sagas saved
+        WHEN getBooksBySaga is invoked
+        THEN return books for the given saga
+    """,
+    )
+    @Test
+    fun testGetBooksBySaga() = runTest {
+        val book1 = book.copy(id = "1", sagaId = "saga1")
+        val book2 = book.copy(id = "2", sagaId = "saga2")
+        val book3 = book.copy(id = "3", sagaId = "saga1")
+        val book4 = book.copy(id = "4")
+        insertInDatabase(listOf(book1, book2, book3, book4))
+
+        val books = bookDao.getBooksBySaga("saga1").first().sortedBy { it.id }
+
+        assertEquals(listOf(book1, book3), books)
+    }
+
+    @Named(
+        """
+        GIVEN multiple books saved but none for the saga
+        WHEN getBooksBySaga is invoked
+        THEN return none
+    """,
+    )
+    @Test
+    fun testGetNoBooksBySaga() = runTest {
+        val book1 = book.copy(id = "1", sagaId = "saga1")
+        val book2 = book.copy(id = "2", sagaId = "saga2")
+        insertInDatabase(listOf(book1, book2))
+
+        val books = bookDao.getBooksBySaga("saga3").first()
+
+        assertEquals(listOf(), books)
+    }
+
     private fun insertInDatabase(books: List<Book>) {
         books.forEach {
             databaseHelper.writableDatabase.execSQL(
                 """
-                INSERT INTO Book (id, title, subtitle, authors, publisher, publishedDate, readingDate, description, summary, isbn, pageCount, categories, averageRating, ratingsCount, rating, thumbnail, image, format, language, state, priority) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO Book (id, title, subtitle, authors, publisher, publishedDate, readingDate, description, summary, isbn, pageCount, categories, averageRating, ratingsCount, rating, thumbnail, image, format, language, state, priority, sagaId, sagaPosition) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """.trimIndent(),
                 it.toSql(),
             )
@@ -325,6 +365,8 @@ class BookDaoTest {
         language = cursor.getString(18),
         state = cursor.getString(19),
         priority = cursor.getInt(20),
+        sagaId = cursor.getStringOrNull(21),
+        sagaPosition = cursor.getInt(22),
     )
 
     private fun Book.toSql(): Array<out Any?> = arrayOf<Any?>(
@@ -349,5 +391,7 @@ class BookDaoTest {
         language,
         state,
         priority,
+        sagaId,
+        sagaPosition,
     )
 }

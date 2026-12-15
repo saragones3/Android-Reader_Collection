@@ -29,24 +29,31 @@
     <string name="wrong_credentials">El usuario o la contraseña son incorrectos</string>
     <string name="error_user_found">Ya hay un usuario con ese nombre. Por favor, elige otro.</string>
 
-    //BOOKS
-    <string name="title_books">Librería</string>
-    <plurals name="title_books_count">
-        <item quantity="one">%1$d libro disponible</item>
-        <item quantity="many">%1$d libros disponibles</item>
-        <item quantity="other">%1$d libros disponibles</item>
-    </plurals>
-    <string name="search_in_library">Buscar en mi librería</string>
-    <string name="new_book">Nuevo</string>
-    <string name="format_title">Formato</string>
-    <string name="state">Estado</string>
+    //LIBRARY
+    <string name="title_library">Biblioteca</string>
+    <string name="search_in_library">Buscar en mi biblioteca</string>
     <string name="show_more">Ver más</string>
     <string name="reading">Leyendo</string>
     <string name="pending">Pendientes</string>
     <string name="read">Leídos</string>
     <string name="show_all">Ver todo</string>
     <string name="no_results_text">No hemos encontrado resultados</string>
-    <string name="no_search_yet_text">Busca un libro para añadirlo a tu colección.</string>
+    <string name="no_search_yet_text">Busca un libro para añadirlo a tu biblioteca.</string>
+
+    <string name="title_sagas">Sagas</string>
+    <string name="new_saga">Nueva saga</string>
+    <string name="empty_sagas_description">Aún no tienes ninguna saga. Crea sagas para organizar tus colecciones de libros.</string>
+    <string name="create_saga_action">Crear saga</string>
+    <string name="empty_saga_title">Saga vacía</string>
+    <string name="empty_saga_description">Pulsa para asignar el primer libro a la colección</string>
+
+    //BOOK LIST
+    <plurals name="title_books_count">
+        <item quantity="one">%1$d libro disponible</item>
+        <item quantity="many">%1$d libros disponibles</item>
+        <item quantity="other">%1$d libros disponibles</item>
+    </plurals>
+    <string name="new_book">Nuevo</string>
 
     //SEARCH
     <string name="title_search">Búsqueda</string>
@@ -62,7 +69,7 @@
     //STATISTICS
     <string name="title_stats">Estadísticas</string>
     <string name="reading_dashboard">Panel de lectura</string>
-    <string name="reading_dashboard_description">Una vista completa de tus hábitos de lectura y tu colección.</string>
+    <string name="reading_dashboard_description">Una vista completa de tus hábitos de lectura y tu biblioteca.</string>
     <string name="total_books_read">Total de libros leídos</string>
     <string name="books_per_year">Libros por año</string>
     <string name="pages_per_year">Páginas por año</string>
@@ -91,7 +98,9 @@
     <string name="read_more">Leer más</string>
     <string name="summary">Resumen</string>
     <string name="add_summary">Añade un resumen</string>
+    <string name="format_title">Formato</string>
     <string name="select_format">Selecciona un formato</string>
+    <string name="state">Estado</string>
     <string name="select_state">Selecciona un estado</string>
     <string name="add_isbn">Añade el ISBN</string>
     <string name="pages">Páginas</string>
@@ -113,6 +122,44 @@
         <item>Italiano</item>
         <item>Portugués</item>
     </string-array>
+
+    //SAGA DETAILS
+    <string name="edit_saga">Editar saga</string>
+    <string name="delete_saga">Eliminar saga</string>
+    <string name="delete_saga_name">Borrando \u00AB%1$s\u00BB</string>
+    <string name="books_will_not_be_deleted_alert">Los libros permanecerán en tu biblioteca general intactos con todas sus notas y lecturas</string>
+    <string name="literary_saga_label">Saga literaria</string>
+    <string name="edit_name">Editar nombre</string>
+    <string name="saga_name">Nombre de la saga</string>
+    <plurals name="volumes_assigned">
+        <item quantity="one">%1$d volúmen asignado</item>
+        <item quantity="other">%1$d volúmenes asignados</item>
+    </plurals>
+    <string name="saga_progress_format">Progreso: %1$d de %2$d leídos (%3$d%)</string>
+    <string name="saga_info_text">Los libros añadidos quedan asociados en exclusiva a esta saga. Al desvincular o eliminar la saga, los ejemplares permanecerán en tu biblioteca general intactos con todas sus notas y lecturas.</string>
+    <string name="reading_order">Orden de lectura</string>
+    <plurals name="volumes_count">
+        <item quantity="one">%1$d tomo</item>
+        <item quantity="other">%1$d tomos</item>
+    </plurals>
+    <string name="saga_order">#%1$d · %2$s entrega</string>
+    <string name="author_and_pages">%1$s · %2$d págs.</string>
+    <string name="reorder">Reordenar</string>
+    <string name="unlink_book">Desvincular</string>
+    <string name="no_books_in_saga_title">Esta saga aún no contiene libros</string>
+    <string name="no_books_in_saga_text">Comienza vinculando el primer volumen de la saga para organizar la cronología.</string>
+    <string name="add_book_to_saga">Añadir libro a la saga</string>
+
+    //ADD BOOK TO SAGA
+    <string name="link_to_collection">Vincular a la colección</string>
+    <string name="select_book_from_library">1. Seleccionar libro de la biblioteca</string>
+    <string name="books_already_in_saga_warning">Los libros ya asociados a otra saga aparecen deshabilitados para evitar solapamientos.</string>
+    <string name="already_belongs_to_saga">Ya pertenece a: %1$s</string>
+    <string name="available_tag">Disponible</string>
+    <string name="position_in_saga_section">2. Posición en la saga</string>
+    <string name="reading_ordinal_order">Orden ordinal de lectura</string>
+    <string name="assigned_as_ordinal_volume">Será asignado como %1$s entrega de la cronología</string>
+    <string name="confirm_and_assign_position">Confirmar y asignar posición</string>
 
     //CHANGE COVER
     <string name="change_cover">Cambiar Portada</string>
@@ -168,7 +215,7 @@
     <string name="community">Comunidad</string>
     <string name="community_description">Conecta con otros lectores y explora sus librerías.</string>
     <string name="no_friends_yet_title">Aún no tienes amigos</string>
-    <string name="no_friends_yet_subtitle">Busca a otros lectores para compartir vuestras colecciones y descubrir nuevas lecturas juntos.</string>
+    <string name="no_friends_yet_subtitle">Busca a otros lectores para compartir vuestras bibliotecas y descubrir nuevas lecturas juntos.</string>
     <string name="friends_tab_title">Mis amigos</string>
     <string name="requests_tab_title">Mis solicitudes</string>
     <string name="view_library_action">Ver librería</string>
@@ -214,12 +261,14 @@
     <string name="sync_confirmation">¿Estás seguro/a de que quieres sincronizar la app? Si lo haces, sobrescribirás lo que hayas guardado desde otro dispositivo con la información almacenada aquí.</string>
     <string name="enter_valid_url">Introduce un enlace válido</string>
     <string name="user_remove_confirmation">¿Estás seguro de que quieres borrar este amigo?</string>
+    <string name="saga_remove_confirmation">¿Estás seguro de que quieres eliminar esta saga?</string>
+    <string name="book_saga_remove_confirmation">¿Estás seguro de que quieres quitar este libro de la saga?</string>
 
     //ERRORS
     <string name="error_server">Hubo un error con tu petición. Por favor, inténtalo otra vez.</string>
     <string name="error_search">Debes introducir un texto para buscar.</string>
     <string name="error_no_book">No existe un libro con ese id.</string>
-    <string name="error_resource_found">Este libro ya está en tu colección.</string>
+    <string name="error_resource_found">Este libro ya está en tu biblioteca.</string>
     <string name="error_database">Hubo un error con la base de datos. Por favor, inténtalo otra vez.</string>
     <string name="error_file_data">Hay un error con el formato de los datos. Por favor, asegúrate de que los datos están en el formato correcto.</string>
 
@@ -273,7 +322,7 @@
     //OTHERS
     <string name="no_rated_description">Sin puntuar</string>
     <string name="library_ready_title">Tu biblioteca está lista</string>
-    <string name="empty_library_description">Los estantes están vacíos pero llenos de posibilidades. Añade libros para comenzar a construir tu colección personal.</string>
+    <string name="empty_library_description">Los estantes están vacíos pero llenos de posibilidades. Añade libros para comenzar a construir tu biblioteca personal.</string>
     <string name="empty_read_library_description">Los estantes están vacíos pero llenos de posibilidades. Lee libros para comenzar a construir tus hábitos de lectura.</string>
     <string name="explore_catalog_action">Explorar catálogo</string>
     <string name="no_matching_records">No hay registros coincidentes</string>
@@ -281,5 +330,18 @@
     <string name="connection_lost">Conexión perdida</string>
     <string name="connection_lost_description">No se ha podido acceder al catálogo externo. Por favor, comprueba tu conexión a internet e inténtalo de nuevo.</string>
     <string name="retry_search">Reintentar búsqueda</string>
+
+    //NUMBERS
+    <string name="ordinal_first">Primera</string>
+    <string name="ordinal_second">Segunda</string>
+    <string name="ordinal_third">Tercera</string>
+    <string name="ordinal_fourth">Cuarta</string>
+    <string name="ordinal_fifth">Quinta</string>
+    <string name="ordinal_sixth">Sexta</string>
+    <string name="ordinal_seventh">Séptima</string>
+    <string name="ordinal_eighth">Octava</string>
+    <string name="ordinal_ninth">Novena</string>
+    <string name="ordinal_tenth">Décima</string>
+    <string name="ordinal_else">%1$dª</string>
 
 </resources>

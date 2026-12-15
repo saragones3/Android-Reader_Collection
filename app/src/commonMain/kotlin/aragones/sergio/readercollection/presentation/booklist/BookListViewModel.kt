@@ -65,9 +65,9 @@ class BookListViewModel(
             return subtitle.dropLast(1)
         }
     val state: StateFlow<BookListUiState>
-        field = MutableStateFlow<BookListUiState>(BookListUiState.initial())
+        field = MutableStateFlow(BookListUiState.initial())
     val sortingPickerState: StateFlow<UiSortingPickerState>
-        field = MutableStateFlow<UiSortingPickerState>(
+        field = MutableStateFlow(
             UiSortingPickerState(
                 show = false,
                 sortParam = params.sortParam,

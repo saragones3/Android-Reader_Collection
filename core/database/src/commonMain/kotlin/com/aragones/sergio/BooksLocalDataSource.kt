@@ -17,6 +17,8 @@ class BooksLocalDataSource(
 
     fun getReadBooks(): Flow<List<Book>> = bookDao.getReadBooks()
 
+    fun getBooksBySaga(sagaId: String): Flow<List<Book>> = bookDao.getBooksBySaga(sagaId)
+
     suspend fun importDataFrom(books: List<Book>) = bookDao.insertBooks(books)
 
     suspend fun getBook(googleId: String): Book? = bookDao.getBook(googleId)

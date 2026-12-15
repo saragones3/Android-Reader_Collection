@@ -10,10 +10,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import aragones.sergio.readercollection.domain.BooksRepository
+import aragones.sergio.readercollection.domain.SagasRepository
 import aragones.sergio.readercollection.domain.UserRepository
 import aragones.sergio.readercollection.domain.model.ErrorModel
 import aragones.sergio.readercollection.presentation.login.model.LoginFormState
 import com.aragones.sergio.util.Constants
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -27,12 +29,13 @@ import reader_collection.app.generated.resources.wrong_credentials
 
 class LoginViewModel(
     private val booksRepository: BooksRepository,
+    private val sagasRepository: SagasRepository,
     private val userRepository: UserRepository,
 ) : ViewModel() {
 
     //region Private properties
     val state: State<LoginUiState>
-        field = mutableStateOf<LoginUiState>(
+        field = mutableStateOf(
             LoginUiState.empty().copy(
                 username = userRepository.usernameOrEmail,
             ),
@@ -40,7 +43,7 @@ class LoginViewModel(
     val loginError: StateFlow<ErrorModel?>
         field = MutableStateFlow<ErrorModel?>(null)
     val loginSuccess: StateFlow<Boolean>
-        field = MutableStateFlow<Boolean>(false)
+        field = MutableStateFlow(false)
     //endregion
 
     //region Public methods
@@ -49,7 +52,13 @@ class LoginViewModel(
         userRepository.login(username, password).fold(
             onSuccess = {
                 userRepository.loadConfig()
-                booksRepository.loadBooks(userRepository.userId).fold(
+                val userId = userRepository.userId
+                val booksJob = async { booksRepository.loadBooks(userId) }
+                val sagasJob = async { sagasRepository.loadSagas(userId) }
+                runCatching {
+                    booksJob.await().getOrThrow()
+                    sagasJob.await().getOrThrow()
+                }.fold(
                     onSuccess = {
                         state.value = state.value.copy(isLoading = false)
                         loginSuccess.value = true

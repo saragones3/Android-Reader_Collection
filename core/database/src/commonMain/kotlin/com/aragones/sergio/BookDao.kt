@@ -34,4 +34,7 @@ interface BookDao {
 
     @Query("SELECT * FROM book WHERE id == :id")
     suspend fun getBook(id: String): Book?
+
+    @Query("SELECT * FROM book WHERE sagaId == :sagaId")
+    fun getBooksBySaga(sagaId: String): Flow<List<Book>>
 }

@@ -3,15 +3,17 @@
  * Created by Sergio Aragonés on 18/10/2020
  */
 
-package aragones.sergio.readercollection.presentation.books
+package aragones.sergio.readercollection.presentation.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import aragones.sergio.readercollection.domain.BooksRepository
+import aragones.sergio.readercollection.domain.SagasRepository
 import aragones.sergio.readercollection.domain.UserRepository
 import aragones.sergio.readercollection.domain.model.Book
 import aragones.sergio.readercollection.domain.model.Books
 import aragones.sergio.readercollection.domain.model.ErrorModel
+import aragones.sergio.readercollection.domain.model.Saga
 import aragones.sergio.readercollection.presentation.components.UiSortingPickerState
 import com.aragones.sergio.util.BookState
 import com.aragones.sergio.util.Constants
@@ -22,52 +24,64 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import reader_collection.app.generated.resources.Res
 import reader_collection.app.generated.resources.error_database
 
-class BooksViewModel(
+class LibraryViewModel(
     private val booksRepository: BooksRepository,
+    private val sagasRepository: SagasRepository,
     userRepository: UserRepository,
 ) : ViewModel() {
 
     //region Private properties
     private var originalBooks = emptyList<Book>()
-    val state: StateFlow<BooksUiState>
-        field = MutableStateFlow<BooksUiState>(
-            BooksUiState.Empty(query = "", isLoading = false),
+    private var originalSagas = emptyList<Saga>()
+    val state: StateFlow<LibraryUiState>
+        field = MutableStateFlow<LibraryUiState>(
+            LibraryUiState.Empty(query = "", isLoading = false),
         )
     val sortingPickerState: StateFlow<UiSortingPickerState>
-        field = MutableStateFlow<UiSortingPickerState>(
+        field = MutableStateFlow(
             UiSortingPickerState(
                 show = false,
                 sortParam = userRepository.sortParam,
                 isSortDescending = userRepository.isSortDescending,
             ),
         )
-    val booksError: StateFlow<ErrorModel?>
+    val libraryError: StateFlow<ErrorModel?>
         field = MutableStateFlow<ErrorModel?>(null)
+    val sagaNameDialogMessageId: StateFlow<StringResource?>
+        field = MutableStateFlow<StringResource?>(null)
     //endregion
 
     //region Public methods
     fun fetchBooks() {
         state.update {
             when (it) {
-                is BooksUiState.Empty -> it.copy(isLoading = true)
-                is BooksUiState.Success -> it.copy(isLoading = true)
+                is LibraryUiState.Empty -> it.copy(isLoading = true)
+                is LibraryUiState.Success -> it.copy(isLoading = true)
             }
         }
 
         combine(
             booksRepository.getBooks(),
+            sagasRepository.getSagas(),
             sortingPickerState,
-        ) { books, _ ->
+        ) { books, sagas, _ ->
             originalBooks = books
+            originalSagas = sagas
             sortBooks()
         }.launchIn(viewModelScope)
     }
 
+    fun showSagaNameDialog(textId: StringResource) {
+        sagaNameDialogMessageId.value = textId
+    }
+
     fun closeDialogs() {
-        booksError.value = null
+        libraryError.value = null
+        sagaNameDialogMessageId.value = null
     }
 
     fun showSortingPickerState() {
@@ -84,16 +98,16 @@ class BooksViewModel(
 
     fun searchBooks(query: String) {
         state.value = when (val currentState = state.value) {
-            is BooksUiState.Empty -> currentState.copy(query = query)
-            is BooksUiState.Success -> currentState.copy(query = query)
+            is LibraryUiState.Empty -> currentState.copy(query = query)
+            is LibraryUiState.Success -> currentState.copy(query = query)
         }
         sortBooks()
     }
 
     fun switchBooksPriority(fromIndex: Int, toIndex: Int) {
         val books = when (val currentState = state.value) {
-            is BooksUiState.Empty -> emptyList()
-            is BooksUiState.Success -> currentState.books.books
+            is LibraryUiState.Empty -> emptyList()
+            is LibraryUiState.Success -> currentState.books.books
         }.filter { it.isPending() }
             .sortedBy { it.priority }
             .map { it.copy() }
@@ -110,8 +124,8 @@ class BooksViewModel(
 
     fun setBook(book: Book) = viewModelScope.launch {
         state.value = when (val currentState = state.value) {
-            is BooksUiState.Empty -> currentState.copy(isLoading = true)
-            is BooksUiState.Success -> currentState.copy(isLoading = true)
+            is LibraryUiState.Empty -> currentState.copy(isLoading = true)
+            is LibraryUiState.Success -> currentState.copy(isLoading = true)
         }
         var selectedBook = book
         if (book.readingDate == null && book.state == BookState.READ) {
@@ -121,8 +135,8 @@ class BooksViewModel(
         }
         if (book.priority == -1 && book.state == BookState.PENDING) {
             val maxPriority = when (val currentState = state.value) {
-                is BooksUiState.Empty -> emptyList()
-                is BooksUiState.Success -> currentState.books.books
+                is LibraryUiState.Empty -> emptyList()
+                is LibraryUiState.Success -> currentState.books.books
             }.filter { it.isPending() }.maxByOrNull { it.priority }?.priority ?: -1
             selectedBook = selectedBook.copy(priority = maxPriority + 1)
         }
@@ -132,10 +146,32 @@ class BooksViewModel(
             },
             onFailure = {
                 state.value = when (val currentState = state.value) {
-                    is BooksUiState.Empty -> currentState.copy(isLoading = false)
-                    is BooksUiState.Success -> currentState.copy(isLoading = false)
+                    is LibraryUiState.Empty -> currentState.copy(isLoading = false)
+                    is LibraryUiState.Success -> currentState.copy(isLoading = false)
                 }
-                booksError.value = ErrorModel(Constants.EMPTY_VALUE, Res.string.error_database)
+                libraryError.value = ErrorModel(Constants.EMPTY_VALUE, Res.string.error_database)
+            },
+        )
+    }
+
+    fun createSaga(name: String) = viewModelScope.launch {
+        state.value = when (val currentState = state.value) {
+            is LibraryUiState.Empty -> currentState.copy(isLoading = true)
+            is LibraryUiState.Success -> currentState.copy(isLoading = true)
+        }
+        sagasRepository.createSaga(name).fold(
+            onSuccess = {
+                state.value = when (val currentState = state.value) {
+                    is LibraryUiState.Empty -> currentState.copy(isLoading = false)
+                    is LibraryUiState.Success -> currentState.copy(isLoading = false)
+                }
+            },
+            onFailure = {
+                state.value = when (val currentState = state.value) {
+                    is LibraryUiState.Empty -> currentState.copy(isLoading = false)
+                    is LibraryUiState.Success -> currentState.copy(isLoading = false)
+                }
+                libraryError.value = ErrorModel(Constants.EMPTY_VALUE, Res.string.error_database)
             },
         )
     }
@@ -144,16 +180,30 @@ class BooksViewModel(
     //region Private methods
     private fun sortBooks() {
         val sortedBooks = getSortedBooks()
+        val filteredSagas = getFilteredSagas()
         state.value = when {
-            sortedBooks.isEmpty() -> BooksUiState.Empty(
+            sortedBooks.isEmpty() && filteredSagas.isEmpty() -> LibraryUiState.Empty(
                 query = state.value.query,
                 isLoading = false,
             )
-            else -> BooksUiState.Success(
+            else -> LibraryUiState.Success(
                 books = Books(sortedBooks),
+                sagas = SagasUi(filteredSagas.map { it.toUi() }.sortedBy { it.name }),
                 query = state.value.query,
                 isLoading = false,
             )
+        }
+    }
+
+    private fun getFilteredSagas(): List<Saga> {
+        val query = state.value.query
+        if (query.isBlank()) return originalSagas
+        return originalSagas.filter { saga ->
+            saga.name.contains(query, ignoreCase = true) ||
+                saga.books.any { book ->
+                    (book.title?.contains(query, ignoreCase = true) ?: false) ||
+                        book.authorsToString().contains(query, ignoreCase = true)
+                }
         }
     }
 
@@ -180,8 +230,8 @@ class BooksViewModel(
 
     private fun setPriorityFor(books: List<Book>) = viewModelScope.launch {
         state.value = when (val currentState = state.value) {
-            is BooksUiState.Empty -> currentState.copy(isLoading = true)
-            is BooksUiState.Success -> currentState.copy(isLoading = true)
+            is LibraryUiState.Empty -> currentState.copy(isLoading = true)
+            is LibraryUiState.Success -> currentState.copy(isLoading = true)
         }
         booksRepository.setBooks(books).fold(
             onSuccess = {
@@ -189,14 +239,27 @@ class BooksViewModel(
             },
             onFailure = {
                 state.value = when (val currentState = state.value) {
-                    is BooksUiState.Empty -> currentState.copy(isLoading = false)
-                    is BooksUiState.Success -> currentState.copy(isLoading = false)
+                    is LibraryUiState.Empty -> currentState.copy(isLoading = false)
+                    is LibraryUiState.Success -> currentState.copy(isLoading = false)
                 }
-                booksError.value = ErrorModel(
+                libraryError.value = ErrorModel(
                     Constants.EMPTY_VALUE,
                     Res.string.error_database,
                 )
             },
+        )
+    }
+
+    private fun Saga.toUi(): SagaUi {
+        val authors = books
+            .mapNotNull { it.authors }
+            .flatten()
+            .distinct()
+        return SagaUi(
+            id = id,
+            name = name,
+            author = authors.joinToString(separator = ", "),
+            books = Books(books),
         )
     }
     //endregion

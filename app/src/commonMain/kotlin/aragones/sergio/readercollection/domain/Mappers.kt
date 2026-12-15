@@ -12,8 +12,10 @@ import aragones.sergio.readercollection.data.remote.model.GENRES
 import aragones.sergio.readercollection.data.remote.model.GenreResponse
 import aragones.sergio.readercollection.data.remote.model.GoogleBookResponse
 import aragones.sergio.readercollection.data.remote.model.STATES
+import aragones.sergio.readercollection.data.remote.model.SagaResponse
 import aragones.sergio.readercollection.data.remote.model.UserResponse
 import aragones.sergio.readercollection.domain.model.Book
+import aragones.sergio.readercollection.domain.model.Saga
 import aragones.sergio.readercollection.domain.model.User
 
 fun Book.toRemoteData(): BookResponse = BookResponse(
@@ -38,6 +40,8 @@ fun Book.toRemoteData(): BookResponse = BookResponse(
     language = language,
     state = state,
     priority = priority,
+    sagaId = sagaId,
+    sagaPosition = sagaPosition,
 )
 
 fun BookResponse.toDomain(): Book = Book(
@@ -65,6 +69,8 @@ fun BookResponse.toDomain(): Book = Book(
     language = language,
     state = state,
     priority = priority,
+    sagaId = sagaId,
+    sagaPosition = sagaPosition,
 )
 
 fun GoogleBookResponse.toDomain(): Book = Book(
@@ -93,6 +99,8 @@ fun GoogleBookResponse.toDomain(): Book = Book(
     language = volumeInfo.language,
     state = STATES.firstOrNull()?.id,
     priority = -1,
+    sagaId = null,
+    sagaPosition = -1,
 )
 
 fun String.toGenre(): GenreResponse {
@@ -124,4 +132,15 @@ fun User.toRemoteData(): UserResponse = UserResponse(
     id = id,
     username = username,
     status = status,
+)
+
+fun Saga.toRemoteData(): SagaResponse = SagaResponse(
+    id = id,
+    name = name,
+)
+
+fun SagaResponse.toDomain(): Saga = Saga(
+    id = id,
+    name = name,
+    books = emptyList(),
 )

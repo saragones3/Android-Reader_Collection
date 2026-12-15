@@ -3,8 +3,7 @@
  * Created by Sergio Aragonés on 11/11/2025
  */
 
-@file:OptIn(ExperimentalCoroutinesApi::class)
-@file:Suppress("ktlint:standard:max-line-length")
+@file:Suppress("ktlint:standard:max-line-length", "UnusedFlow")
 
 package aragones.sergio.readercollection.presentation
 
@@ -13,6 +12,7 @@ import app.cash.turbine.test
 import aragones.sergio.readercollection.data.BooksRepositoryImpl
 import aragones.sergio.readercollection.data.UserRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
+import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.local.UserLocalDataSource
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
@@ -40,7 +40,6 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -73,6 +72,7 @@ class BookListViewModelTest {
     }
     private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
     private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
+    private val sagasLocalDataSource: SagasLocalDataSource = mockk()
     private val userLocalDataSource: UserLocalDataSource = mockk {
         every { userId } returns testUserId
         every { language } returns "en"
@@ -84,6 +84,7 @@ class BookListViewModelTest {
             booksLocalDataSource,
             booksRemoteDataSource,
             imageSearchRemoteDataSource,
+            sagasLocalDataSource,
             mainDispatcherRule.testDispatcher,
         ),
         UserRepositoryImpl(
@@ -239,6 +240,7 @@ class BookListViewModelTest {
                 booksLocalDataSource,
                 booksRemoteDataSource,
                 imageSearchRemoteDataSource,
+                sagasLocalDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
             UserRepositoryImpl(
@@ -292,6 +294,7 @@ class BookListViewModelTest {
                 booksLocalDataSource,
                 booksRemoteDataSource,
                 imageSearchRemoteDataSource,
+                sagasLocalDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
             UserRepositoryImpl(
@@ -410,6 +413,7 @@ class BookListViewModelTest {
                     booksLocalDataSource,
                     booksRemoteDataSource,
                     imageSearchRemoteDataSource,
+                    sagasLocalDataSource,
                     mainDispatcherRule.testDispatcher,
                 ),
                 UserRepositoryImpl(
@@ -488,6 +492,7 @@ class BookListViewModelTest {
                 booksLocalDataSource,
                 booksRemoteDataSource,
                 imageSearchRemoteDataSource,
+                sagasLocalDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
             UserRepositoryImpl(
@@ -534,6 +539,7 @@ class BookListViewModelTest {
                 booksLocalDataSource,
                 booksRemoteDataSource,
                 imageSearchRemoteDataSource,
+                sagasLocalDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
             UserRepositoryImpl(
@@ -673,7 +679,6 @@ class BookListViewModelTest {
         coEvery { booksLocalDataSource.updateBooks(any()) } throws RuntimeException()
 
         viewModel.state.test {
-            val state = this
             assertEquals(
                 BookListUiState.initial(),
                 awaitItem(),

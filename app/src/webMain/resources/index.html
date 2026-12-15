@@ -173,6 +173,45 @@
             batch.set(userRef, { lastUpdated: firestore.serverTimestamp() }, { merge: true });
             return await batch.commit();
         },
+        onSagasSnapshot: (db, userId, callback) => {
+            const q = firestore.query(firestore.collection(db, `users/${userId}/sagas`));
+            return firestore.onSnapshot(q, (querySnapshot) => {
+                const sagas = [];
+                querySnapshot.forEach((doc) => {
+                    sagas.push({ id: doc.id, ...doc.data() });
+                });
+                callback(JSON.stringify(sagas));
+            });
+        },
+        syncSagas: async (db, userId, sagasToSaveJson, sagasToRemoveJson) => {
+            const batch = firestore.writeBatch(db);
+            const sagasToSave = JSON.parse(sagasToSaveJson);
+            const sagasToRemove = JSON.parse(sagasToRemoveJson);
+            const userRef = firestore.doc(db, `users/${userId}`);
+            const sagasRef = firestore.collection(db, `users/${userId}/sagas`);
+
+            sagasToSave.forEach((saga) => {
+                const docRef = firestore.doc(sagasRef, saga.id);
+                batch.set(docRef, saga);
+            });
+            sagasToRemove.forEach((saga) => {
+                const docRef = firestore.doc(sagasRef, saga.id);
+                batch.delete(docRef);
+            });
+            batch.set(userRef, { lastUpdated: firestore.serverTimestamp() }, { merge: true });
+            return await batch.commit();
+        },
+        deleteSagas: async (db, userId) => {
+            const userRef = firestore.doc(db, `users/${userId}`);
+            const q = firestore.query(firestore.collection(db, `users/${userId}/sagas`));
+            const querySnapshot = await firestore.getDocs(q);
+            const batch = firestore.writeBatch(db);
+            querySnapshot.forEach((doc) => {
+                batch.delete(doc.ref);
+            });
+            batch.set(userRef, { lastUpdated: firestore.serverTimestamp() }, { merge: true });
+            return await batch.commit();
+        },
         requestFriendship: async (db, userJson, friendJson) => {
             const batch = firestore.writeBatch(db);
             const user = JSON.parse(userJson);

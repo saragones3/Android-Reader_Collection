@@ -25,7 +25,7 @@ if (keystorePropertiesFile.exists()) {
 val appName = "aragones.sergio.readercollection"
 
 val versionMajor = 3
-val versionMinor = 2
+val versionMinor = 3
 val versionPatch = 0
 val versionBuild = 0 // bump for dogfood builds, public betas, etc.
 
@@ -139,7 +139,6 @@ kotlin {
     jvmToolchain(libs.versions.jdk.get().toInt())
     compilerOptions {
         freeCompilerArgs.add("-Xexpect-actual-classes")
-        freeCompilerArgs.add("-Xexplicit-backing-fields")
     }
 
     sourceSets {

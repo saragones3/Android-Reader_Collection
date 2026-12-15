@@ -51,9 +51,9 @@ import reader_collection.app.generated.resources.Res
 import reader_collection.app.generated.resources.friends_title
 import reader_collection.app.generated.resources.ic_book_friends
 import reader_collection.app.generated.resources.ic_book_statistics
-import reader_collection.app.generated.resources.ic_bookshelf
+import reader_collection.app.generated.resources.ic_library
 import reader_collection.app.generated.resources.ic_settings
-import reader_collection.app.generated.resources.title_books
+import reader_collection.app.generated.resources.title_library
 import reader_collection.app.generated.resources.title_settings
 import reader_collection.app.generated.resources.title_stats
 
@@ -167,7 +167,7 @@ private enum class NavItem(
     val icon: DrawableResource,
     val title: StringResource,
 ) {
-    BOOKS(Route.Books, Res.drawable.ic_bookshelf, Res.string.title_books),
+    LIBRARY(Route.Books, Res.drawable.ic_library, Res.string.title_library),
     STATISTICS(Route.Statistics, Res.drawable.ic_book_statistics, Res.string.title_stats),
     FRIENDS(Route.Friends, Res.drawable.ic_book_friends, Res.string.friends_title),
     SETTINGS(Route.Settings, Res.drawable.ic_settings, Res.string.title_settings),

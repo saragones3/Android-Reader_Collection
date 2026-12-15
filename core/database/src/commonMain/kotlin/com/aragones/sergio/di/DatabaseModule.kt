@@ -12,6 +12,8 @@ import androidx.sqlite.execSQL
 import com.aragones.sergio.BookDao
 import com.aragones.sergio.BooksLocalDataSource
 import com.aragones.sergio.ReaderCollectionDatabase
+import com.aragones.sergio.SagaDao
+import com.aragones.sergio.SagasLocalDataSource
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -44,6 +46,16 @@ private val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+private val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `saga` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        )
+        connection.execSQL("ALTER TABLE book ADD sagaId TEXT DEFAULT NULL")
+        connection.execSQL("ALTER TABLE book ADD sagaPosition INTEGER NOT NULL DEFAULT -1")
+    }
+}
+
 val databaseModule = module {
     includes(platformModule)
     single<String>(named("database_name")) { DATABASE_NAME }
@@ -53,8 +65,11 @@ val databaseModule = module {
             .addMigrations(MIGRATION_1_2)
             .addMigrations(MIGRATION_2_3)
             .addMigrations(MIGRATION_3_4)
+            .addMigrations(MIGRATION_5_6)
             .build()
     }
     single<BookDao> { get<ReaderCollectionDatabase>().bookDao() }
+    single<SagaDao> { get<ReaderCollectionDatabase>().sagaDao() }
     factoryOf(::BooksLocalDataSource)
+    factoryOf(::SagasLocalDataSource)
 }

@@ -3,8 +3,7 @@
  * Created by Sergio Aragonés on 5/10/2025
  */
 
-@file:OptIn(ExperimentalCoroutinesApi::class)
-@file:Suppress("ktlint:standard:max-line-length")
+@file:Suppress("ktlint:standard:max-line-length", "UnusedFlow")
 
 package aragones.sergio.readercollection.presentation
 
@@ -12,6 +11,7 @@ import app.cash.turbine.test
 import aragones.sergio.readercollection.data.BooksRepositoryImpl
 import aragones.sergio.readercollection.data.UserRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
+import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.local.UserLocalDataSource
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
@@ -22,6 +22,7 @@ import aragones.sergio.readercollection.data.remote.model.GENRES
 import aragones.sergio.readercollection.data.remote.model.GenreResponse
 import aragones.sergio.readercollection.domain.model.Book
 import aragones.sergio.readercollection.domain.model.ErrorModel
+import aragones.sergio.readercollection.domain.model.Saga
 import aragones.sergio.readercollection.presentation.statistics.Entries
 import aragones.sergio.readercollection.presentation.statistics.Entry
 import aragones.sergio.readercollection.presentation.statistics.StatisticsUiState
@@ -38,7 +39,6 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -61,6 +61,9 @@ class StatisticsViewModelTest {
     }
     private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
     private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
+    private val sagasLocalDataSource: SagasLocalDataSource = mockk {
+        every { getAllSagas() } returns flowOf(emptyList())
+    }
     private val userLocalDataSource: UserLocalDataSource = mockk {
         every { sortParam } returns "sortParam"
         every { isSortDescending } returns true
@@ -72,6 +75,7 @@ class StatisticsViewModelTest {
             booksLocalDataSource,
             booksRemoteDataSource,
             imageSearchRemoteDataSource,
+            sagasLocalDataSource,
             mainDispatcherRule.testDispatcher,
         ),
         UserRepositoryImpl(
@@ -293,6 +297,44 @@ class StatisticsViewModelTest {
     @Test
     fun `GIVEN valid json data WHEN importData THEN data is saved`() = runTest {
         val book = Book("bookId")
+        val saga = Saga("sagaId")
+        coEvery { booksLocalDataSource.importDataFrom(any()) } just Runs
+        coEvery { sagasLocalDataSource.insertSagas(any()) } just Runs
+
+        viewModel.infoDialogMessageId.test {
+            assertEquals(null, awaitItem())
+
+            viewModel.importData(
+                """
+                {
+                    "books":[{
+                        "googleId": "${book.id}",
+                        "pageCount": ${book.pageCount},
+                        "averageRating": ${book.averageRating},
+                        "ratingsCount": ${book.ratingsCount},
+                        "rating": ${book.rating},
+                        "priority": ${book.priority},
+                        "sagaPosition": ${book.sagaPosition}
+                    }],
+                    "sagas":[{
+                        "id":"${saga.id}",
+                        "name":"${saga.name}"
+                    }]
+                }
+                """.trimIndent(),
+            )
+
+            assertEquals(Res.string.data_imported, awaitItem())
+        }
+        coVerify { booksLocalDataSource.importDataFrom(listOf(book)) }
+        coVerify { sagasLocalDataSource.insertSagas(listOf(saga)) }
+        verify { booksLocalDataSource.retrieveRemoteConfigValues() }
+        confirmVerified(booksLocalDataSource, sagasLocalDataSource)
+    }
+
+    @Test
+    fun `GIVEN old valid json data WHEN importData THEN data is saved`() = runTest {
+        val book = Book("bookId")
         coEvery { booksLocalDataSource.importDataFrom(any()) } just Runs
 
         viewModel.infoDialogMessageId.test {
@@ -306,7 +348,8 @@ class StatisticsViewModelTest {
                     "averageRating": ${book.averageRating},
                     "ratingsCount": ${book.ratingsCount},
                     "rating": ${book.rating},
-                    "priority": ${book.priority}
+                    "priority": ${book.priority},
+                    "sagaPosition": ${book.sagaPosition}
                 }]
                 """.trimIndent(),
             )
@@ -314,18 +357,17 @@ class StatisticsViewModelTest {
             assertEquals(Res.string.data_imported, awaitItem())
         }
         coVerify { booksLocalDataSource.importDataFrom(listOf(book)) }
+        coVerify(exactly = 0) { sagasLocalDataSource.insertSagas(any()) }
         verify { booksLocalDataSource.retrieveRemoteConfigValues() }
-        confirmVerified(booksLocalDataSource)
+        confirmVerified(booksLocalDataSource, sagasLocalDataSource)
     }
 
     @Test
     fun `GIVEN invalid json data WHEN importData THEN data is saved`() = runTest {
-        coEvery { booksLocalDataSource.importDataFrom(any()) } just Runs
-
         viewModel.booksError.test {
             assertEquals(null, awaitItem())
 
-            viewModel.importData("[{\"titl\":\"\"}]")
+            viewModel.importData("{\"titl\":\"\"}")
 
             assertEquals(
                 ErrorModel("", Res.string.error_file_data),
@@ -333,8 +375,9 @@ class StatisticsViewModelTest {
             )
         }
         coVerify(exactly = 0) { booksLocalDataSource.importDataFrom(any()) }
+        coVerify(exactly = 0) { sagasLocalDataSource.insertSagas(any()) }
         verify { booksLocalDataSource.retrieveRemoteConfigValues() }
-        confirmVerified(booksLocalDataSource)
+        confirmVerified(booksLocalDataSource, sagasLocalDataSource)
     }
 
     @Test
@@ -347,14 +390,18 @@ class StatisticsViewModelTest {
 
             viewModel.importData(
                 """
-                [{
-                    "googleId": "${book.id}",
-                    "pageCount": ${book.pageCount},
-                    "averageRating": ${book.averageRating},
-                    "ratingsCount": ${book.ratingsCount},
-                    "rating": ${book.rating},
-                    "priority": ${book.priority}
-                }]
+                {
+                    "books":[{
+                        "googleId": "${book.id}",
+                        "pageCount": ${book.pageCount},
+                        "averageRating": ${book.averageRating},
+                        "ratingsCount": ${book.ratingsCount},
+                        "rating": ${book.rating},
+                        "priority": ${book.priority},
+                        "sagaPosition": ${book.sagaPosition}
+                    }],
+                    "sagas":[]
+                }
                 """.trimIndent(),
             )
 
@@ -364,80 +411,182 @@ class StatisticsViewModelTest {
             )
         }
         coVerify { booksLocalDataSource.importDataFrom(listOf(book)) }
+        coVerify(exactly = 0) { sagasLocalDataSource.insertSagas(any()) }
         verify { booksLocalDataSource.retrieveRemoteConfigValues() }
-        confirmVerified(booksLocalDataSource)
+        confirmVerified(booksLocalDataSource, sagasLocalDataSource)
     }
 
     @Test
-    fun `GIVEN books WHEN getDataToExport THEN returns json with books data`() = runTest {
-        var json: String? = null
-        val book = Book(
-            id = "bookId",
-            title = "title",
-            subtitle = "subtitle",
-            authors = listOf("author"),
-            publisher = "publisher",
-            publishedDate = LocalDate(2025, 10, 5),
-            readingDate = null,
-            description = "description",
-            summary = "summary",
-            isbn = "isbn",
-            pageCount = 10,
-            categories = listOf(GenreResponse("categoryId", "Category")),
-            averageRating = 2.0,
-            ratingsCount = 5,
-            rating = 4.0,
-            thumbnail = null,
-            image = "image",
-            format = "format",
-            state = "state",
-            priority = 8,
-        )
-        every { booksLocalDataSource.getAllBooks() } returns flowOf(listOf(book))
-
-        viewModel.infoDialogMessageId.test {
-            assertEquals(null, awaitItem())
-
-            viewModel.getDataToExport {
-                json = it
-            }
-
-            assertEquals(Res.string.file_created, awaitItem())
-            assertEquals(
-                """
-                [{
-                    "googleId":"${book.id}",
-                    "title" : "${book.title}",
-                    "subtitle" : "${book.subtitle}",
-                    "authors" : ${book.authors?.map { "\"${it}\"" }},
-                    "publisher" : "${book.publisher}",
-                    "publishedDate" : "${book.publishedDate.toString("dd/MM/yyyy")}",
-                    "description" : "${book.description}",
-                    "summary" : "${book.summary}",
-                    "isbn" : "${book.isbn}",
-                    "pageCount":${book.pageCount},
-                    "categories" : ${book.categories?.map { "\"${it.id}\"" }},
-                    "averageRating":${book.averageRating},
-                    "ratingsCount":${book.ratingsCount},
-                    "rating":${book.rating},
-                    "image" : "${book.image}",
-                    "format" : "${book.format}",
-                    "state" : "${book.state}",
-                    "priority":${book.priority}
-                }]
-                """.trimIndent().replace("\n", "").replace(" ", ""),
-                json,
+    fun `GIVEN books and sagas WHEN getDataToExport THEN returns json with books and sagas data`() =
+        runTest {
+            var json: String? = null
+            val book = Book(
+                id = "bookId",
+                title = "title",
+                subtitle = "subtitle",
+                authors = listOf("author"),
+                publisher = "publisher",
+                publishedDate = LocalDate(2025, 10, 5),
+                readingDate = null,
+                description = "description",
+                summary = "summary",
+                isbn = "isbn",
+                pageCount = 10,
+                categories = listOf(GenreResponse("categoryId", "Category")),
+                averageRating = 2.0,
+                ratingsCount = 5,
+                rating = 4.0,
+                thumbnail = null,
+                image = "image",
+                format = "format",
+                state = "state",
+                priority = 8,
+                sagaId = null,
+                sagaPosition = -1,
             )
+            val saga = Saga(
+                id = "sagaId",
+                name = "Saga_name",
+                books = listOf(book),
+            )
+            every { booksLocalDataSource.getAllBooks() } returns flowOf(listOf(book))
+            every { sagasLocalDataSource.getAllSagas() } returns flowOf(listOf(saga))
+
+            viewModel.infoDialogMessageId.test {
+                assertEquals(null, awaitItem())
+
+                viewModel.getDataToExport {
+                    json = it
+                }
+
+                assertEquals(Res.string.file_created, awaitItem())
+                assertEquals(
+                    """
+                    {
+                        "books":[{
+                            "googleId":"${book.id}",
+                            "title" : "${book.title}",
+                            "subtitle" : "${book.subtitle}",
+                            "authors" : ${book.authors?.map { "\"${it}\"" }},
+                            "publisher" : "${book.publisher}",
+                            "publishedDate" : "${book.publishedDate.toString("dd/MM/yyyy")}",
+                            "readingDate" : null,
+                            "description" : "${book.description}",
+                            "summary" : "${book.summary}",
+                            "isbn" : "${book.isbn}",
+                            "pageCount":${book.pageCount},
+                            "categories" : ${book.categories?.map { "\"${it.id}\"" }},
+                            "averageRating":${book.averageRating},
+                            "ratingsCount":${book.ratingsCount},
+                            "rating":${book.rating},
+                            "thumbnail" : null,
+                            "image" : "${book.image}",
+                            "format" : "${book.format}",
+                            "language" : null,
+                            "state" : "${book.state}",
+                            "priority":${book.priority},
+                            "sagaId":${book.sagaId},
+                            "sagaPosition":${book.sagaPosition}
+                        }],
+                        "sagas":[{
+                            "id":"${saga.id}",
+                            "name":"${saga.name}"
+                        }]
+                    }
+                    """.trimIndent().replace("\n", "").replace(" ", ""),
+                    json,
+                )
+            }
+            verify { booksLocalDataSource.getAllBooks() }
+            verify { sagasLocalDataSource.getAllSagas() }
+            verify { booksLocalDataSource.retrieveRemoteConfigValues() }
+            confirmVerified(booksLocalDataSource, sagasLocalDataSource)
         }
-        verify { booksLocalDataSource.getAllBooks() }
-        verify { booksLocalDataSource.retrieveRemoteConfigValues() }
-        confirmVerified(booksLocalDataSource)
-    }
 
     @Test
-    fun `GIVEN no books WHEN getDataToExport THEN returns empty json`() = runTest {
+    fun `GIVEN books and no sagas WHEN getDataToExport THEN returns json with books data`() =
+        runTest {
+            var json: String? = null
+            val book = Book(
+                id = "bookId",
+                title = "title",
+                subtitle = "subtitle",
+                authors = listOf("author"),
+                publisher = "publisher",
+                publishedDate = LocalDate(2025, 10, 5),
+                readingDate = null,
+                description = "description",
+                summary = "summary",
+                isbn = "isbn",
+                pageCount = 10,
+                categories = listOf(GenreResponse("categoryId", "Category")),
+                averageRating = 2.0,
+                ratingsCount = 5,
+                rating = 4.0,
+                thumbnail = null,
+                image = "image",
+                format = "format",
+                state = "state",
+                priority = 8,
+                sagaId = null,
+                sagaPosition = -1,
+            )
+            every { booksLocalDataSource.getAllBooks() } returns flowOf(listOf(book))
+            every { sagasLocalDataSource.getAllSagas() } returns flowOf(emptyList())
+
+            viewModel.infoDialogMessageId.test {
+                assertEquals(null, awaitItem())
+
+                viewModel.getDataToExport {
+                    json = it
+                }
+
+                assertEquals(Res.string.file_created, awaitItem())
+                assertEquals(
+                    """
+                    {
+                        "books":[{
+                            "googleId":"${book.id}",
+                            "title" : "${book.title}",
+                            "subtitle" : "${book.subtitle}",
+                            "authors" : ${book.authors?.map { "\"${it}\"" }},
+                            "publisher" : "${book.publisher}",
+                            "publishedDate" : "${book.publishedDate.toString("dd/MM/yyyy")}",
+                            "readingDate" : null,
+                            "description" : "${book.description}",
+                            "summary" : "${book.summary}",
+                            "isbn" : "${book.isbn}",
+                            "pageCount":${book.pageCount},
+                            "categories" : ${book.categories?.map { "\"${it.id}\"" }},
+                            "averageRating":${book.averageRating},
+                            "ratingsCount":${book.ratingsCount},
+                            "rating":${book.rating},
+                            "thumbnail" : null,
+                            "image" : "${book.image}",
+                            "format" : "${book.format}",
+                            "language" : null,
+                            "state" : "${book.state}",
+                            "priority":${book.priority},
+                            "sagaId":${book.sagaId},
+                            "sagaPosition":${book.sagaPosition}
+                        }],
+                        "sagas":[]
+                    }
+                    """.trimIndent().replace("\n", "").replace(" ", ""),
+                    json,
+                )
+            }
+            verify { booksLocalDataSource.getAllBooks() }
+            verify { sagasLocalDataSource.getAllSagas() }
+            verify { booksLocalDataSource.retrieveRemoteConfigValues() }
+            confirmVerified(booksLocalDataSource, sagasLocalDataSource)
+        }
+
+    @Test
+    fun `GIVEN no books nor sagas WHEN getDataToExport THEN returns empty json`() = runTest {
         var json: String? = null
         every { booksLocalDataSource.getAllBooks() } returns flowOf(emptyList())
+        every { sagasLocalDataSource.getAllSagas() } returns flowOf(emptyList())
 
         viewModel.infoDialogMessageId.test {
             assertEquals(null, awaitItem())
@@ -447,11 +596,12 @@ class StatisticsViewModelTest {
             }
 
             assertEquals(Res.string.file_created, awaitItem())
-            assertEquals("[]", json)
+            assertEquals("{\"books\":[],\"sagas\":[]}", json)
         }
         verify { booksLocalDataSource.getAllBooks() }
+        verify { sagasLocalDataSource.getAllSagas() }
         verify { booksLocalDataSource.retrieveRemoteConfigValues() }
-        confirmVerified(booksLocalDataSource)
+        confirmVerified(booksLocalDataSource, sagasLocalDataSource)
     }
 
     @Test
@@ -473,7 +623,8 @@ class StatisticsViewModelTest {
             assertEquals(null, json)
         }
         verify { booksLocalDataSource.getAllBooks() }
+        verify(exactly = 0) { sagasLocalDataSource.getAllSagas() }
         verify { booksLocalDataSource.retrieveRemoteConfigValues() }
-        confirmVerified(booksLocalDataSource)
+        confirmVerified(booksLocalDataSource, sagasLocalDataSource)
     }
 }

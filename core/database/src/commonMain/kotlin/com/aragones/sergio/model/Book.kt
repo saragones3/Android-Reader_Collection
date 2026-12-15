@@ -32,4 +32,6 @@ data class Book(
     val language: String?,
     var state: String?,
     var priority: Int,
+    var sagaId: String?,
+    var sagaPosition: Int,
 ) : BaseEntity<String>

@@ -3,12 +3,13 @@
  * Created by Sergio Aragonés on 19/6/2026
  */
 
-@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+@file:OptIn(ExperimentalWasmJsInterop::class)
 
 package aragones.sergio.readercollection.data.remote
 
 import aragones.sergio.readercollection.data.remote.model.BookResponse
 import aragones.sergio.readercollection.data.remote.model.RequestStatus
+import aragones.sergio.readercollection.data.remote.model.SagaResponse
 import aragones.sergio.readercollection.data.remote.model.UserResponse
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -228,6 +229,43 @@ class FirebaseProviderWeb : FirebaseProvider {
         deleteBooksJs(getFirestoreJs(), userId).await()
     }
 
+    override fun getSagas(userId: String): Flow<List<Pair<String, Map<String, Any?>>>> =
+        callbackFlow {
+            val unsubscribe = onSagasSnapshotJs(getFirestoreJs(), userId) { result ->
+                try {
+                    val sagas = json.decodeFromString<List<JsonObject>>(result.toString())
+                    val mappedSagas = sagas.map { sagaObj ->
+                        val id = sagaObj["id"]?.jsonPrimitive?.content ?: ""
+                        id to (sagaObj.toAny() as Map<String, Any?>)
+                    }
+                    trySend(mappedSagas)
+                } catch (e: Exception) {
+                    println("Error decoding sagas: ${e.message}")
+                }
+                null
+            }
+            awaitClose {
+                callJsFunction(unsubscribe)
+            }
+        }
+
+    override suspend fun syncSagas(
+        uuid: String,
+        sagasToSave: List<SagaResponse>,
+        sagasToRemove: List<SagaResponse>,
+    ) {
+        syncSagasJs(
+            getFirestoreJs(),
+            uuid,
+            json.encodeToString(sagasToSave),
+            json.encodeToString(sagasToRemove),
+        ).await()
+    }
+
+    override suspend fun deleteSagas(userId: String) {
+        deleteSagasJs(getFirestoreJs(), userId).await()
+    }
+
     override suspend fun getLastUpdated(userId: String): Any? {
         val result = getLastUpdatedJs(getFirestoreJs(), userId).await()
         return json.decodeFromString<JsonObject>(result.toString()).toAny()
@@ -336,6 +374,11 @@ external fun getBooksJs(db: JsAny, userId: String): Promise<JsString>
 )
 external fun onBooksSnapshotJs(db: JsAny, userId: String, callback: (JsString) -> JsAny?): JsAny
 
+@JsFun(
+    "(db, userId, callback) => window.firebaseFirestoreModule.onSagasSnapshot(db, userId, callback)",
+)
+external fun onSagasSnapshotJs(db: JsAny, userId: String, callback: (JsString) -> JsAny?): JsAny
+
 @JsFun("(f) => f()")
 external fun callJsFunction(f: JsAny)
 
@@ -373,6 +416,19 @@ external fun syncBooksJs(
 
 @JsFun("(db, userId) => window.firebaseFirestoreModule.deleteBooks(db, userId)")
 external fun deleteBooksJs(db: JsAny, userId: String): Promise<JsAny?>
+
+@JsFun(
+    "(db, userId, sagasToSaveJson, sagasToRemoveJson) => window.firebaseFirestoreModule.syncSagas(db, userId, sagasToSaveJson, sagasToRemoveJson)",
+)
+external fun syncSagasJs(
+    db: JsAny,
+    userId: String,
+    sagasToSaveJson: String,
+    sagasToRemoveJson: String,
+): Promise<JsAny?>
+
+@JsFun("(db, userId) => window.firebaseFirestoreModule.deleteSagas(db, userId)")
+external fun deleteSagasJs(db: JsAny, userId: String): Promise<JsAny?>
 
 @JsFun(
     "(db, userJson, friendJson) => window.firebaseFirestoreModule.requestFriendship(db, userJson, friendJson)",

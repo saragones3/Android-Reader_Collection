@@ -3,7 +3,6 @@
  * Created by Sergio Aragonés on 17/9/2026
  */
 
-@file:OptIn(ExperimentalCoroutinesApi::class)
 @file:Suppress("ktlint:standard:max-line-length")
 
 package aragones.sergio.readercollection.presentation
@@ -12,6 +11,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import aragones.sergio.readercollection.data.BooksRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
+import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
 import aragones.sergio.readercollection.data.remote.model.OpenLibraryDoc
@@ -28,7 +28,6 @@ import io.mockk.just
 import io.mockk.mockk
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -52,12 +51,14 @@ class BookImageSelectionViewModelTest {
     }
     private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
     private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
+    private val sagasLocalDataSource: SagasLocalDataSource = mockk()
     private val viewModel = BookImageSelectionViewModel(
         savedStateHandle,
         BooksRepositoryImpl(
             booksLocalDataSource,
             booksRemoteDataSource,
             imageSearchRemoteDataSource,
+            sagasLocalDataSource,
             mainDispatcherRule.testDispatcher,
         ),
     )
@@ -109,6 +110,7 @@ class BookImageSelectionViewModelTest {
                 booksLocalDataSource,
                 booksRemoteDataSource,
                 imageSearchRemoteDataSource,
+                sagasLocalDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
         )
@@ -168,6 +170,7 @@ class BookImageSelectionViewModelTest {
                 booksLocalDataSource,
                 booksRemoteDataSource,
                 imageSearchRemoteDataSource,
+                sagasLocalDataSource,
                 mainDispatcherRule.testDispatcher,
             ),
         )
@@ -214,6 +217,7 @@ class BookImageSelectionViewModelTest {
                     booksLocalDataSource,
                     booksRemoteDataSource,
                     imageSearchRemoteDataSource,
+                    sagasLocalDataSource,
                     mainDispatcherRule.testDispatcher,
                 ),
             )

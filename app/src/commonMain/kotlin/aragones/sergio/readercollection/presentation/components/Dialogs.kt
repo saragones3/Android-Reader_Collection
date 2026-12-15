@@ -5,6 +5,8 @@
 
 package aragones.sergio.readercollection.presentation.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,12 +15,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -58,7 +65,13 @@ import reader_collection.app.generated.resources.sorting_param_values
 import reader_collection.app.generated.resources.sync_title
 
 @Composable
-fun ConfirmationAlertDialog(textId: StringResource?, onCancel: () -> Unit, onAccept: () -> Unit) {
+fun ConfirmationAlertDialog(
+    textId: StringResource?,
+    onCancel: () -> Unit,
+    onAccept: () -> Unit,
+    title: String? = null,
+    bottomContent: (@Composable () -> Unit)? = null,
+) {
     if (textId != null) {
         Dialog(
             onDismissRequest = onCancel,
@@ -78,10 +91,23 @@ fun ConfirmationAlertDialog(textId: StringResource?, onCancel: () -> Unit, onAcc
                         .padding(horizontal = 12.dp),
                 ) {
                     Spacer(Modifier.height(24.dp))
+                    title?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.titleLargeEmphasized,
+                            color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
                     TextMessageAlertDialog(
                         text = stringResource(textId),
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
+                    Column(modifier = Modifier.padding(horizontal = 12.dp)) {
+                        bottomContent?.invoke()
+                    }
                     Row(modifier = Modifier.align(Alignment.End)) {
                         TextButtonAlertDialog(
                             text = stringResource(Res.string.cancel),
@@ -128,6 +154,72 @@ fun InformationAlertDialog(show: Boolean, text: String, onDismiss: () -> Unit) {
                         modifier = Modifier.align(Alignment.End),
                         onClick = onDismiss,
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun TextFieldAlertDialog(
+    titleTextId: StringResource?,
+    type: KeyboardType,
+    onCancel: () -> Unit,
+    onAccept: (String) -> Unit,
+) {
+    if (titleTextId != null) {
+        var text by rememberSaveable { mutableStateOf("") }
+
+        Dialog(
+            onDismissRequest = onCancel,
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+            ),
+        ) {
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.testTag("textFieldAlertDialog"),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp),
+                ) {
+                    Spacer(Modifier.height(24.dp))
+                    TextTitleAlertDialog(
+                        text = stringResource(titleTextId),
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = { text = it },
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .border(
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                                shape = MaterialTheme.shapes.medium,
+                            ).testTag("textField"),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.tertiary,
+                        ),
+                        shape = MaterialTheme.shapes.medium,
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = type),
+                    )
+                    Row(modifier = Modifier.align(Alignment.End)) {
+                        TextButtonAlertDialog(
+                            text = stringResource(Res.string.cancel),
+                            onClick = onCancel,
+                        )
+                        TextButtonAlertDialog(
+                            text = stringResource(Res.string.accept),
+                            onClick = { onAccept(text) },
+                        )
+                    }
                 }
             }
         }

@@ -3,21 +3,24 @@
  * Created by Sergio Aragonés on 5/10/2025
  */
 
-@file:OptIn(ExperimentalCoroutinesApi::class)
-@file:Suppress("ktlint:standard:max-line-length")
+@file:Suppress("ktlint:standard:max-line-length", "UnusedFlow")
 
 package aragones.sergio.readercollection.presentation
 
 import app.cash.turbine.test
 import aragones.sergio.readercollection.data.BooksRepositoryImpl
+import aragones.sergio.readercollection.data.SagasRepositoryImpl
 import aragones.sergio.readercollection.data.UserRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
+import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.local.UserLocalDataSource
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
+import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
 import aragones.sergio.readercollection.data.remote.UserRemoteDataSource
 import aragones.sergio.readercollection.domain.model.Book
 import aragones.sergio.readercollection.domain.model.ErrorModel
+import aragones.sergio.readercollection.domain.model.Saga
 import aragones.sergio.readercollection.domain.toRemoteData
 import aragones.sergio.readercollection.presentation.settings.SettingsUiState
 import aragones.sergio.readercollection.presentation.settings.SettingsViewModel
@@ -33,7 +36,6 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -56,6 +58,8 @@ class SettingsViewModelTest {
     }
     private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
     private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
+    private val sagasLocalDataSource: SagasLocalDataSource = mockk()
+    private val sagasRemoteDataSource: SagasRemoteDataSource = mockk()
     private val userLocalDataSource: UserLocalDataSource = mockk {
         every { isAutomaticSyncEnabled } returns false
         every { userId } returns testUserId
@@ -67,6 +71,13 @@ class SettingsViewModelTest {
             booksLocalDataSource,
             booksRemoteDataSource,
             imageSearchRemoteDataSource,
+            sagasLocalDataSource,
+            mainDispatcherRule.testDispatcher,
+        ),
+        SagasRepositoryImpl(
+            booksLocalDataSource,
+            sagasLocalDataSource,
+            sagasRemoteDataSource,
             mainDispatcherRule.testDispatcher,
         ),
         UserRepositoryImpl(
@@ -241,10 +252,12 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `GIVEN new books and out-of-date books WHEN syncData THEN add new books and remove out-of-date books and show success message and update last synced`() =
+    fun `GIVEN new data and out-of-date data WHEN syncData THEN add new data and remove out-of-date data and show success message and update last synced`() =
         runTest {
             val newBook = Book("bookId1")
             val outOfDateBook = Book("bookId2")
+            val newSaga = Saga("sagaId1")
+            val outOfDateSaga = Saga("sagaId2")
             val lastUpdated = LocalDate.orNull(2026, 8, 10)
             coEvery {
                 booksRemoteDataSource.getBooks(any())
@@ -252,6 +265,13 @@ class SettingsViewModelTest {
             coEvery { booksLocalDataSource.getAllBooks() } returns flowOf(listOf(newBook))
             coEvery {
                 booksRemoteDataSource.syncBooks(any(), any(), any())
+            } returns Result.success(Unit)
+            coEvery { sagasLocalDataSource.getAllSagas() } returns flowOf(listOf(newSaga))
+            coEvery {
+                sagasRemoteDataSource.getSagas(any())
+            } returns Result.success(listOf(outOfDateSaga.toRemoteData()))
+            coEvery {
+                sagasRemoteDataSource.syncSagas(any(), any(), any())
             } returns Result.success(Unit)
             coEvery {
                 userRemoteDataSource.getLastUpdated(any())
@@ -291,26 +311,45 @@ class SettingsViewModelTest {
                     booksToRemove = listOf(outOfDateBook.toRemoteData()),
                 )
             }
+            coVerify { sagasLocalDataSource.getAllSagas() }
+            coVerify { sagasRemoteDataSource.getSagas(any()) }
+            coVerify {
+                sagasRemoteDataSource.syncSagas(
+                    uuid = testUserId,
+                    sagasToSave = listOf(newSaga.toRemoteData()),
+                    sagasToRemove = listOf(outOfDateSaga.toRemoteData()),
+                )
+            }
             coVerify { userRemoteDataSource.getLastUpdated(any()) }
             verify { userLocalDataSource.language }
             verify { booksLocalDataSource.retrieveRemoteConfigValues() }
             confirmVerified(
                 booksLocalDataSource,
                 booksRemoteDataSource,
+                sagasLocalDataSource,
+                sagasRemoteDataSource,
                 userLocalDataSource,
                 userRemoteDataSource,
             )
         }
 
     @Test
-    fun `GIVEN new books but no out-of-date books WHEN syncData THEN add just new books and show success message and update last synced`() =
+    fun `GIVEN new data but no out-of-date data WHEN syncData THEN add just new data and show success message and update last synced`() =
         runTest {
             val newBook = Book("bookId")
+            val newSaga = Saga("sagaId1")
             val lastUpdated = LocalDate.orNull(2026, 8, 10)
             coEvery { booksRemoteDataSource.getBooks(any()) } returns Result.success(emptyList())
             coEvery { booksLocalDataSource.getAllBooks() } returns flowOf(listOf(newBook))
             coEvery {
                 booksRemoteDataSource.syncBooks(any(), any(), any())
+            } returns Result.success(Unit)
+            coEvery { sagasLocalDataSource.getAllSagas() } returns flowOf(listOf(newSaga))
+            coEvery {
+                sagasRemoteDataSource.getSagas(any())
+            } returns Result.success(emptyList())
+            coEvery {
+                sagasRemoteDataSource.syncSagas(any(), any(), any())
             } returns Result.success(Unit)
             coEvery {
                 userRemoteDataSource.getLastUpdated(any())
@@ -350,21 +389,33 @@ class SettingsViewModelTest {
                     booksToRemove = emptyList(),
                 )
             }
+            coVerify { sagasLocalDataSource.getAllSagas() }
+            coVerify { sagasRemoteDataSource.getSagas(any()) }
+            coVerify {
+                sagasRemoteDataSource.syncSagas(
+                    uuid = testUserId,
+                    sagasToSave = listOf(newSaga.toRemoteData()),
+                    sagasToRemove = emptyList(),
+                )
+            }
             coVerify { userRemoteDataSource.getLastUpdated(any()) }
             verify { userLocalDataSource.language }
             verify { booksLocalDataSource.retrieveRemoteConfigValues() }
             confirmVerified(
                 booksLocalDataSource,
                 booksRemoteDataSource,
+                sagasLocalDataSource,
+                sagasRemoteDataSource,
                 userLocalDataSource,
                 userRemoteDataSource,
             )
         }
 
     @Test
-    fun `GIVEN no new books and out-of-date books WHEN syncData THEN remove just out-of-date books and show success message and update last synced`() =
+    fun `GIVEN no new data and out-of-date data WHEN syncData THEN remove just out-of-date data and show success message and update last synced`() =
         runTest {
             val outOfDateBook = Book("bookId")
+            val outOfDateSaga = Saga("sagaId")
             val lastUpdated = LocalDate.orNull(2026, 8, 10)
             coEvery {
                 booksRemoteDataSource.getBooks(any())
@@ -372,6 +423,13 @@ class SettingsViewModelTest {
             coEvery { booksLocalDataSource.getAllBooks() } returns flowOf(emptyList())
             coEvery {
                 booksRemoteDataSource.syncBooks(any(), any(), any())
+            } returns Result.success(Unit)
+            coEvery { sagasLocalDataSource.getAllSagas() } returns flowOf(emptyList())
+            coEvery {
+                sagasRemoteDataSource.getSagas(any())
+            } returns Result.success(listOf(outOfDateSaga.toRemoteData()))
+            coEvery {
+                sagasRemoteDataSource.syncSagas(any(), any(), any())
             } returns Result.success(Unit)
             coEvery {
                 userRemoteDataSource.getLastUpdated(any())
@@ -411,12 +469,23 @@ class SettingsViewModelTest {
                     booksToRemove = listOf(outOfDateBook.toRemoteData()),
                 )
             }
+            coVerify { sagasLocalDataSource.getAllSagas() }
+            coVerify { sagasRemoteDataSource.getSagas(any()) }
+            coVerify {
+                sagasRemoteDataSource.syncSagas(
+                    uuid = testUserId,
+                    sagasToSave = emptyList(),
+                    sagasToRemove = listOf(outOfDateSaga.toRemoteData()),
+                )
+            }
             coVerify { userRemoteDataSource.getLastUpdated(any()) }
             verify { userLocalDataSource.language }
             verify { booksLocalDataSource.retrieveRemoteConfigValues() }
             confirmVerified(
                 booksLocalDataSource,
                 booksRemoteDataSource,
+                sagasLocalDataSource,
+                sagasRemoteDataSource,
                 userLocalDataSource,
                 userRemoteDataSource,
             )
@@ -428,6 +497,13 @@ class SettingsViewModelTest {
         coEvery { booksLocalDataSource.getAllBooks() } returns flowOf(emptyList())
         coEvery {
             booksRemoteDataSource.syncBooks(any(), any(), any())
+        } returns Result.failure(Exception())
+        coEvery { sagasLocalDataSource.getAllSagas() } returns flowOf(emptyList())
+        coEvery {
+            sagasRemoteDataSource.getSagas(any())
+        } returns Result.success(emptyList())
+        coEvery {
+            sagasRemoteDataSource.syncSagas(any(), any(), any())
         } returns Result.failure(Exception())
 
         viewModel.error.test {
@@ -453,8 +529,24 @@ class SettingsViewModelTest {
                 booksToRemove = emptyList(),
             )
         }
+        coVerify { sagasLocalDataSource.getAllSagas() }
+        coVerify { sagasRemoteDataSource.getSagas(any()) }
+        coVerify {
+            sagasRemoteDataSource.syncSagas(
+                uuid = testUserId,
+                sagasToSave = emptyList(),
+                sagasToRemove = emptyList(),
+            )
+        }
         verify { booksLocalDataSource.retrieveRemoteConfigValues() }
-        confirmVerified(booksLocalDataSource, booksRemoteDataSource, userLocalDataSource)
+        confirmVerified(
+            booksLocalDataSource,
+            booksRemoteDataSource,
+            sagasLocalDataSource,
+            sagasRemoteDataSource,
+            userLocalDataSource,
+            userRemoteDataSource,
+        )
     }
 
     @Test
@@ -593,10 +685,14 @@ class SettingsViewModelTest {
             Book(id = "bookId1"),
             Book(id = "bookId2"),
         )
+        val saga = Saga("id", "name", emptyList())
         every { userLocalDataSource.logout() } just Runs
         every { userRemoteDataSource.logout() } just Runs
         every { booksLocalDataSource.getAllBooks() } returns flowOf(books)
         coEvery { booksLocalDataSource.deleteBooks(any()) } just Runs
+        every { sagasLocalDataSource.getAllSagas() } returns flowOf(listOf(saga))
+        coEvery { sagasLocalDataSource.deleteSagas(any()) } just Runs
+
         viewModel.logOut.test {
             assertEquals(false, awaitItem())
 
@@ -608,8 +704,15 @@ class SettingsViewModelTest {
         verify { userRemoteDataSource.logout() }
         verify { booksLocalDataSource.getAllBooks() }
         coVerify { booksLocalDataSource.deleteBooks(books) }
+        verify { sagasLocalDataSource.getAllSagas() }
+        coVerify { sagasLocalDataSource.deleteSagas(listOf(saga)) }
         verify { booksLocalDataSource.retrieveRemoteConfigValues() }
-        confirmVerified(booksLocalDataSource, userLocalDataSource, userRemoteDataSource)
+        confirmVerified(
+            booksLocalDataSource,
+            sagasLocalDataSource,
+            userLocalDataSource,
+            userRemoteDataSource,
+        )
     }
 
     @Test
@@ -619,12 +722,16 @@ class SettingsViewModelTest {
                 Book(id = "bookId1"),
                 Book(id = "bookId2"),
             )
+            val saga = Saga("id", "name", emptyList())
             every { userLocalDataSource.logout() } just Runs
             every { userRemoteDataSource.logout() } just Runs
             every { booksLocalDataSource.getAllBooks() } returns flowOf(books)
             coEvery {
                 booksLocalDataSource.deleteBooks(any())
             } throws RuntimeException("Database error")
+            every { sagasLocalDataSource.getAllSagas() } returns flowOf(listOf(saga))
+            coEvery { sagasLocalDataSource.deleteSagas(any()) } just Runs
+
             viewModel.logOut.test {
                 assertEquals(false, awaitItem())
 
@@ -636,8 +743,15 @@ class SettingsViewModelTest {
             verify { userRemoteDataSource.logout() }
             verify { booksLocalDataSource.getAllBooks() }
             coVerify { booksLocalDataSource.deleteBooks(books) }
+            verify { sagasLocalDataSource.getAllSagas() }
+            coVerify { sagasLocalDataSource.deleteSagas(listOf(saga)) }
             verify { booksLocalDataSource.retrieveRemoteConfigValues() }
-            confirmVerified(userLocalDataSource, userRemoteDataSource, booksLocalDataSource)
+            confirmVerified(
+                booksLocalDataSource,
+                sagasLocalDataSource,
+                userLocalDataSource,
+                userRemoteDataSource,
+            )
         }
 
     @Test
@@ -671,6 +785,11 @@ class SettingsViewModelTest {
         coEvery { booksLocalDataSource.getAllBooks() } returns flowOf(emptyList())
         coEvery {
             booksRemoteDataSource.syncBooks(any(), any(), any())
+        } returns Result.success(Unit)
+        coEvery { sagasLocalDataSource.getAllSagas() } returns flowOf(emptyList())
+        coEvery { sagasRemoteDataSource.getSagas(any()) } returns Result.success(emptyList())
+        coEvery {
+            sagasRemoteDataSource.syncSagas(any(), any(), any())
         } returns Result.success(Unit)
         every { userLocalDataSource.language } returns "en"
         coEvery {

@@ -11,7 +11,7 @@ import kotlinx.serialization.json.Json
 class ListConverter {
 
     @TypeConverter
-    fun stringToStringList(data: String?): List<String>? =
+    fun stringToStringList(data: String?): List<String> =
         data?.let { Json.decodeFromString<List<String>>(it) }.orEmpty()
 
     @TypeConverter

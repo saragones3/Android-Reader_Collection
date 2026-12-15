@@ -5,6 +5,7 @@
 
 package aragones.sergio.readercollection.presentation.theme
 
+import android.annotation.SuppressLint
 import android.content.res.Configuration
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -19,6 +20,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
@@ -39,6 +42,7 @@ actual object AppUiProvider {
         return darkTheme
     }
 
+    @SuppressLint("ComposableNaming")
     @Composable
     actual fun applyBarsStyle(statusBarColor: Color, navigationBarColor: Color) {
         val statusBarStyle = if (statusBarColor.luminance() > 0.5) {
@@ -74,8 +78,12 @@ actual object AppUiProvider {
         LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
 
     @Composable
-    actual fun getScreenWidth(): Int = LocalConfiguration.current.screenWidthDp
+    actual fun getScreenWidth(): Int = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width
+            .toDp()
+    }.value.toInt()
 
+    @SuppressLint("ComposableNaming")
     @Composable
     actual fun launchWorker() {
         val context = LocalContext.current
@@ -95,6 +103,7 @@ actual object AppUiProvider {
             )
     }
 
+    @SuppressLint("ComposableNaming")
     @Composable
     actual fun cancelWorker() {
         val context = LocalContext.current

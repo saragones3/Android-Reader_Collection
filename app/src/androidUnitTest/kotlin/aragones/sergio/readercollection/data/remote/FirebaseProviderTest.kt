@@ -9,6 +9,7 @@ package aragones.sergio.readercollection.data.remote
 
 import aragones.sergio.readercollection.data.remote.model.BookResponse
 import aragones.sergio.readercollection.data.remote.model.RequestStatus
+import aragones.sergio.readercollection.data.remote.model.SagaResponse
 import aragones.sergio.readercollection.data.remote.model.UserResponse
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.Task
@@ -44,7 +45,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -901,6 +901,73 @@ class FirebaseProviderTest {
     }
 
     @Test
+    fun `GIVEN success response WHEN get sagas THEN return list`() = runTest {
+        val userId = "testUserId"
+        givenGetSagasSuccess(userId)
+
+        val result = firebaseProvider.getSagas(userId).first()
+
+        assertEquals(true, result.isEmpty())
+        verify(exactly = 1) { firestore.collection("users") }
+        confirmVerified(firestore)
+    }
+
+    @Test
+    fun `GIVEN failure response WHEN get sagas THEN throw exception`() = runTest {
+        val userId = "testUserId"
+        val exception = RuntimeException("Firestore error")
+        givenGetSagasFailure(userId, exception)
+
+        try {
+            firebaseProvider.getSagas(userId).first()
+        } catch (e: Exception) {
+            assertEquals(exception, e)
+        }
+        verify(exactly = 1) { firestore.collection("users") }
+        confirmVerified(firestore)
+    }
+
+    @Test
+    fun `GIVEN success response and sagas to save and sagas to remove WHEN sync sagas THEN set is called and delete is called`() =
+        runTest {
+            val userId = "testUserId"
+            val sagasToSave =
+                listOf(SagaResponse(id = "1", name = "Saga 1"), SagaResponse("2", "Saga 2"))
+            val sagasToRemove = listOf(SagaResponse(id = "3", name = "Saga 3"))
+            val batch = mockk<WriteBatch>()
+            givenSyncSagasSuccess(userId, sagasToSave, sagasToRemove, batch)
+
+            firebaseProvider.syncSagas(userId, sagasToSave, sagasToRemove)
+
+            verify(exactly = 1) { firestore.batch() }
+            verify(exactly = 1) { firestore.collection("users") }
+            confirmVerified(firestore)
+            verify(exactly = 2) { batch.set(any(), any()) }
+            verify(exactly = 1) { batch.set(any(), any(), any()) }
+            verify(exactly = 1) { batch.delete(any()) }
+            verify(exactly = 1) { batch.commit() }
+            confirmVerified(batch)
+        }
+
+    @Test
+    fun `GIVEN success response and sagas to delete WHEN delete sagas THEN delete is called`() =
+        runTest {
+            val userId = "testUserId"
+            val batch = mockk<WriteBatch>()
+            val saga: DocumentSnapshot = mockk()
+            givenDeleteSagasSuccess(userId, batch, listOf(saga, saga))
+
+            firebaseProvider.deleteSagas(userId)
+
+            verify(exactly = 1) { firestore.batch() }
+            verify(exactly = 1) { firestore.collection("users") }
+            verify(exactly = 2) { batch.delete(any()) }
+            verify(exactly = 1) { batch.set(any(), any(), any()) }
+            verify(exactly = 1) { batch.commit() }
+            confirmVerified(batch, firestore)
+        }
+
+    @Test
     fun `GIVEN success response WHEN get last updated THEN return timestamp`() = runTest {
         val userId = "testUserId"
         val lastUpdated = Timestamp(1786344084, 0) // August 10, 2026, 08:41:24 UTC
@@ -1494,7 +1561,6 @@ class FirebaseProviderTest {
         every { task.exception } returns exception
     }
 
-    @OptIn(ExperimentalTime::class)
     private fun givenGetBookSuccess(userId: String, bookId: String, book: BookResponse?) {
         val collectionReference = getBooks(userId)
         val documentReference = mockk<DocumentReference>()
@@ -1534,6 +1600,8 @@ class FirebaseProviderTest {
             every { documentSnapshot.getString("language") } returns book.language
             every { documentSnapshot.getString("state") } returns book.state
             every { documentSnapshot.get("priority") } returns book.priority
+            every { documentSnapshot.getString("sagaId") } returns book.sagaId
+            every { documentSnapshot.get("sagaPosition") } returns book.sagaPosition
         }
     }
 
@@ -1734,5 +1802,101 @@ class FirebaseProviderTest {
         every { task.isComplete } returns true
         every { task.isCanceled } returns false
         every { task.exception } returns RuntimeException("Firestore error")
+    }
+
+    private fun getSagas(userId: String): CollectionReference {
+        val usersCollectionReference = mockk<CollectionReference>()
+        val userDocumentReference = mockk<DocumentReference>()
+        val sagasCollectionReference = mockk<CollectionReference>()
+        every { firestore.collection("users") } returns usersCollectionReference
+        every { usersCollectionReference.document(userId) } returns userDocumentReference
+        every { userDocumentReference.collection("sagas") } returns sagasCollectionReference
+        return sagasCollectionReference
+    }
+
+    private fun givenGetSagasSuccess(userId: String) {
+        val collectionReference = getSagas(userId)
+        val task = mockk<Task<QuerySnapshot>>()
+        val querySnapshot = mockk<QuerySnapshot>(relaxed = true)
+        every { collectionReference.get() } returns task
+        every { task.isComplete } returns true
+        every { task.isCanceled } returns false
+        every { task.exception } returns null
+        every { task.result } returns querySnapshot
+    }
+
+    private fun givenGetSagasFailure(userId: String, exception: Exception) {
+        val collectionReference = getSagas(userId)
+        val task = mockk<Task<QuerySnapshot>>()
+        every { collectionReference.get() } returns task
+        every { task.isComplete } returns true
+        every { task.isCanceled } returns false
+        every { task.exception } returns exception
+    }
+
+    private fun givenSetSagasSuccess(
+        sagas: List<SagaResponse>,
+        sagasRef: CollectionReference,
+        batch: WriteBatch,
+    ) {
+        sagas.forEach { saga ->
+            val sagaDocumentReference = mockk<DocumentReference>()
+            every { sagasRef.document(saga.id) } returns sagaDocumentReference
+            every { batch.set(sagaDocumentReference, saga.toMap()) } returns mockk()
+        }
+    }
+
+    private fun givenDeleteSagasSuccess(
+        sagas: List<SagaResponse>,
+        sagasRef: CollectionReference,
+        batch: WriteBatch,
+    ) {
+        sagas.forEach { saga ->
+            val sagaDocumentReference = mockk<DocumentReference>()
+            every { sagasRef.document(saga.id) } returns sagaDocumentReference
+            every { batch.delete(sagaDocumentReference) } returns mockk()
+        }
+    }
+
+    private fun givenSyncSagasSuccess(
+        userId: String,
+        sagasToSave: List<SagaResponse>,
+        sagasToRemove: List<SagaResponse>,
+        batch: WriteBatch,
+    ) {
+        every { firestore.batch() } returns batch
+        val userReference = getUser(userId)
+        val sagasReference = mockk<CollectionReference>()
+        every { userReference.collection("sagas") } returns sagasReference
+        givenSetSagasSuccess(sagasToSave, sagasReference, batch)
+        givenDeleteSagasSuccess(sagasToRemove, sagasReference, batch)
+        every { batch.set(userReference, any<Map<String, Any>>(), any()) } returns mockk()
+        every { batch.commit() } returns Tasks.forResult(mockk<Void>())
+    }
+
+    private fun givenDeleteSagasSuccess(
+        userId: String,
+        batch: WriteBatch,
+        sagas: List<DocumentSnapshot>,
+    ) {
+        every { firestore.batch() } returns batch
+        val task = mockk<Task<QuerySnapshot>>()
+        val querySnapshot = mockk<QuerySnapshot>(relaxed = true)
+        val userReference = getUser(userId)
+        val sagasReference = mockk<CollectionReference>()
+        every { userReference.collection("sagas") } returns sagasReference
+        every { sagasReference.get() } returns task
+        every { task.isComplete } returns true
+        every { task.isCanceled } returns false
+        every { task.exception } returns null
+        every { task.result } returns querySnapshot
+        every { querySnapshot.documents } returns sagas
+        sagas.forEach { saga ->
+            val sagaDocumentReference = mockk<DocumentReference>()
+            every { saga.reference } returns sagaDocumentReference
+            every { batch.delete(sagaDocumentReference) } returns mockk()
+        }
+        every { batch.set(userReference, any<Map<String, Any>>(), any()) } returns mockk()
+        every { batch.commit() } returns Tasks.forResult(mockk<Void>())
     }
 }

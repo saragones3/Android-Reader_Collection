@@ -3,25 +3,30 @@
  * Created by Sergio Aragonés on 9/10/2025
  */
 
-@file:OptIn(ExperimentalCoroutinesApi::class)
-@file:Suppress("ktlint:standard:max-line-length")
+@file:Suppress("ktlint:standard:max-line-length", "UnusedFlow")
 
 package aragones.sergio.readercollection.presentation
 
 import app.cash.turbine.test
 import aragones.sergio.readercollection.data.BooksRepositoryImpl
+import aragones.sergio.readercollection.data.SagasRepositoryImpl
 import aragones.sergio.readercollection.data.UserRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
+import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.local.UserLocalDataSource
 import aragones.sergio.readercollection.data.remote.BooksRemoteDataSource
 import aragones.sergio.readercollection.data.remote.ImageSearchRemoteDataSource
+import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
 import aragones.sergio.readercollection.data.remote.UserRemoteDataSource
 import aragones.sergio.readercollection.domain.model.Book
 import aragones.sergio.readercollection.domain.model.Books
 import aragones.sergio.readercollection.domain.model.ErrorModel
-import aragones.sergio.readercollection.presentation.books.BooksUiState
-import aragones.sergio.readercollection.presentation.books.BooksViewModel
+import aragones.sergio.readercollection.domain.model.Saga
 import aragones.sergio.readercollection.presentation.components.UiSortingPickerState
+import aragones.sergio.readercollection.presentation.library.LibraryUiState
+import aragones.sergio.readercollection.presentation.library.LibraryViewModel
+import aragones.sergio.readercollection.presentation.library.SagaUi
+import aragones.sergio.readercollection.presentation.library.SagasUi
 import aragones.sergio.readercollection.presentation.utils.MainDispatcherRule
 import com.aragones.sergio.util.BookState
 import com.aragones.sergio.util.Constants
@@ -35,19 +40,20 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import reader_collection.app.generated.resources.Res
 import reader_collection.app.generated.resources.error_database
+import reader_collection.app.generated.resources.new_saga
 
-class BooksViewModelTest {
+class LibraryViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
     private val booksFlow = MutableSharedFlow<List<Book>>(replay = Int.MAX_VALUE)
+    private val sagasFlow = MutableSharedFlow<List<Saga>>(replay = Int.MAX_VALUE)
     private val testSortParam = null
     private val testIsSortDescending = false
     private val booksLocalDataSource: BooksLocalDataSource = mockk {
@@ -56,16 +62,27 @@ class BooksViewModelTest {
     }
     private val booksRemoteDataSource: BooksRemoteDataSource = mockk()
     private val imageSearchRemoteDataSource: ImageSearchRemoteDataSource = mockk()
+    private val sagasLocalDataSource: SagasLocalDataSource = mockk {
+        every { getAllSagas() } returns sagasFlow
+    }
+    private val sagasRemoteDataSource: SagasRemoteDataSource = mockk()
     private val userLocalDataSource: UserLocalDataSource = mockk {
         every { sortParam } returns testSortParam
         every { isSortDescending } returns testIsSortDescending
     }
     private val userRemoteDataSource: UserRemoteDataSource = mockk()
-    private val viewModel = BooksViewModel(
+    private val viewModel = LibraryViewModel(
         BooksRepositoryImpl(
             booksLocalDataSource,
             booksRemoteDataSource,
             imageSearchRemoteDataSource,
+            sagasLocalDataSource,
+            mainDispatcherRule.testDispatcher,
+        ),
+        SagasRepositoryImpl(
+            booksLocalDataSource,
+            sagasLocalDataSource,
+            sagasRemoteDataSource,
             mainDispatcherRule.testDispatcher,
         ),
         UserRepositoryImpl(
@@ -81,77 +98,83 @@ class BooksViewModelTest {
         val book2 = Book("2")
         val book3 = Book("3")
         booksFlow.emit(listOf(book2, book3, book1))
+        sagasFlow.emit(emptyList())
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
 
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, book3)),
+                    sagas = SagasUi(),
                     query = "",
                     isLoading = false,
                 ),
                 awaitItem(),
             )
         }
-        verify { booksLocalDataSource.getAllBooks() }
+        verify(exactly = 2) { booksLocalDataSource.getAllBooks() }
+        verify { sagasLocalDataSource.getAllSagas() }
     }
 
     @Test
     fun `GIVEN no books WHEN fetchBooks THEN return Empty state`() = runTest {
         booksFlow.emit(emptyList())
+        sagasFlow.emit(emptyList())
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
 
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Empty(
+                LibraryUiState.Empty(
                     query = "",
                     isLoading = false,
                 ),
                 awaitItem(),
             )
         }
-        verify { booksLocalDataSource.getAllBooks() }
+        verify(exactly = 2) { booksLocalDataSource.getAllBooks() }
+        verify { sagasLocalDataSource.getAllSagas() }
     }
 
     @Test
     fun `GIVEN book addition WHEN fetchBooks THEN return Success state with book added`() =
         runTest {
             booksFlow.emit(emptyList())
+            sagasFlow.emit(emptyList())
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
 
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Empty(
+                    LibraryUiState.Empty(
                         query = "",
                         isLoading = false,
                     ),
@@ -161,15 +184,17 @@ class BooksViewModelTest {
                 booksFlow.emit(listOf(Book("")))
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(Book(""))),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
                     awaitItem(),
                 )
             }
-            verify { booksLocalDataSource.getAllBooks() }
+            verify(exactly = 2) { booksLocalDataSource.getAllBooks() }
+            verify { sagasLocalDataSource.getAllSagas() }
         }
 
     @Test
@@ -179,22 +204,24 @@ class BooksViewModelTest {
             val book2 = Book(id = "2").copy(rating = 5.0)
             val book3 = Book(id = "3").copy(rating = 9.0)
             booksFlow.emit(listOf(book2, book3, book1))
+            sagasFlow.emit(emptyList())
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
 
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -204,20 +231,47 @@ class BooksViewModelTest {
                 viewModel.updatePickerState("rating", testIsSortDescending)
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book2, book1, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
                     awaitItem(),
                 )
             }
-            verify { booksLocalDataSource.getAllBooks() }
+            verify(exactly = 2) { booksLocalDataSource.getAllBooks() }
+            verify { sagasLocalDataSource.getAllSagas() }
         }
 
     @Test
+    fun `GIVEN no dialog shown WHEN showSagaNameDialog THEN dialog is shown`() = runTest {
+        viewModel.sagaNameDialogMessageId.test {
+            assertEquals(null, awaitItem())
+
+            viewModel.showSagaNameDialog(Res.string.new_saga)
+
+            assertEquals(Res.string.new_saga, awaitItem())
+        }
+    }
+
+    @Test
+    fun `GIVEN same dialog message shown WHEN showSagaNameDialog THEN do nothing`() = runTest {
+        viewModel.sagaNameDialogMessageId.test {
+            assertEquals(null, awaitItem())
+            viewModel.showSagaNameDialog(Res.string.new_saga)
+            assertEquals(Res.string.new_saga, awaitItem())
+
+            viewModel.showSagaNameDialog(Res.string.new_saga)
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
     fun `GIVEN dialog shown WHEN closeDialogs THEN dialog message is reset`() = runTest {
-        viewModel.booksError.test {
+        viewModel.libraryError.test {
+            val libraryError = this
             assertEquals(null, awaitItem())
             coEvery {
                 booksLocalDataSource.updateBooks(any())
@@ -230,21 +284,31 @@ class BooksViewModelTest {
                 ),
                 awaitItem(),
             )
+            viewModel.sagaNameDialogMessageId.test {
+                val sagaNameDialogMessageId = this
+                assertEquals(null, awaitItem())
+                viewModel.showSagaNameDialog(Res.string.new_saga)
+                assertEquals(Res.string.new_saga, awaitItem())
 
-            viewModel.closeDialogs()
+                viewModel.closeDialogs()
 
-            assertEquals(null, awaitItem())
+                assertEquals(null, libraryError.awaitItem())
+                assertEquals(null, sagaNameDialogMessageId.awaitItem())
+            }
         }
     }
 
     @Test
     fun `GIVEN no dialog shown WHEN closeDialogs THEN do nothing`() = runTest {
-        viewModel.booksError.test {
+        viewModel.libraryError.test {
             assertEquals(null, awaitItem())
+            viewModel.sagaNameDialogMessageId.test {
+                assertEquals(null, awaitItem())
 
-            viewModel.closeDialogs()
+                viewModel.closeDialogs()
 
-            expectNoEvents()
+                expectNoEvents()
+            }
         }
     }
 
@@ -311,21 +375,23 @@ class BooksViewModelTest {
         val book2 = Book("2")
         val book3 = Book("3")
         booksFlow.emit(listOf(book2, book3, book1))
+        sagasFlow.emit(emptyList())
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, book3)),
+                    sagas = SagasUi(),
                     query = "",
                     isLoading = false,
                 ),
@@ -348,21 +414,23 @@ class BooksViewModelTest {
             val book2 = Book("2").copy(authors = listOf(query, "author"))
             val book3 = Book("3").copy(title = "Different title")
             booksFlow.emit(listOf(book2, book3, book1))
+            sagasFlow.emit(emptyList())
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -372,16 +440,18 @@ class BooksViewModelTest {
                 viewModel.searchBooks(query)
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = query,
                         isLoading = false,
                     ),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2)),
+                        sagas = SagasUi(),
                         query = query,
                         isLoading = false,
                     ),
@@ -399,21 +469,23 @@ class BooksViewModelTest {
             val book2 = Book("2").copy(authors = listOf("author"))
             val book3 = Book("3").copy(title = "Different title")
             booksFlow.emit(listOf(book2, book3, book1))
+            sagasFlow.emit(emptyList())
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -423,15 +495,16 @@ class BooksViewModelTest {
                 viewModel.searchBooks(query)
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = query,
                         isLoading = false,
                     ),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Empty(
+                    LibraryUiState.Empty(
                         query = query,
                         isLoading = false,
                     ),
@@ -445,20 +518,21 @@ class BooksViewModelTest {
     fun `GIVEN query and no books WHEN searchBooks THEN return Empty state`() = runTest {
         val query = "Text to search"
         booksFlow.emit(emptyList())
+        sagasFlow.emit(emptyList())
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Empty(
+                LibraryUiState.Empty(
                     query = "",
                     isLoading = false,
                 ),
@@ -468,7 +542,7 @@ class BooksViewModelTest {
             viewModel.searchBooks(query)
 
             assertEquals(
-                BooksUiState.Empty(
+                LibraryUiState.Empty(
                     query = query,
                     isLoading = false,
                 ),
@@ -485,22 +559,24 @@ class BooksViewModelTest {
             val book2 = Book("2").copy(state = BookState.PENDING, priority = 1)
             val book3 = Book("3").copy(state = BookState.PENDING, priority = 2)
             booksFlow.emit(listOf(book2, book3, book1))
+            sagasFlow.emit(emptyList())
             coEvery { booksLocalDataSource.updateBooks(any()) } just Runs
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -517,18 +593,20 @@ class BooksViewModelTest {
                 )
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = true,
                     ),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(
                             listOf(book1.copy(priority = 1), book2.copy(priority = 0), book3),
                         ),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -553,22 +631,24 @@ class BooksViewModelTest {
             val book1 = Book("1").copy(state = BookState.PENDING, priority = 0)
             val book2 = Book("2").copy(state = BookState.PENDING, priority = 1)
             booksFlow.emit(listOf(book2, book1))
+            sagasFlow.emit(emptyList())
             coEvery { booksLocalDataSource.updateBooks(any()) } just Runs
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -590,22 +670,24 @@ class BooksViewModelTest {
         val book1 = Book("1").copy(state = BookState.READING, priority = 0)
         val book2 = Book("2").copy(state = BookState.READ, priority = 1)
         booksFlow.emit(listOf(book2, book1))
+        sagasFlow.emit(emptyList())
         coEvery { booksLocalDataSource.updateBooks(any()) } just Runs
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2)),
+                    sagas = SagasUi(),
                     query = "",
                     isLoading = false,
                 ),
@@ -628,22 +710,24 @@ class BooksViewModelTest {
         val book2 = Book("2").copy(state = BookState.PENDING, priority = 1)
         val book3 = Book("3").copy(state = BookState.PENDING, priority = 2)
         booksFlow.emit(listOf(book2, book3, book1))
+        sagasFlow.emit(emptyList())
         coEvery { booksLocalDataSource.updateBooks(any()) } throws RuntimeException()
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, book3)),
+                    sagas = SagasUi(),
                     query = "",
                     isLoading = false,
                 ),
@@ -651,22 +735,24 @@ class BooksViewModelTest {
             )
 
             val state = this
-            viewModel.booksError.test {
+            viewModel.libraryError.test {
                 assertEquals(null, awaitItem())
 
                 viewModel.switchBooksPriority(fromIndex = 0, toIndex = 1)
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = true,
                     ),
                     state.awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -700,22 +786,24 @@ class BooksViewModelTest {
         val book3 = Book("3").copy(state = BookState.PENDING, priority = 0)
         val modifiedBook = book3.copy(state = BookState.READING)
         booksFlow.emit(listOf(book2, book3, book1))
+        sagasFlow.emit(emptyList())
         coEvery { booksLocalDataSource.updateBooks(any()) } just Runs
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, book3)),
+                    sagas = SagasUi(),
                     query = "",
                     isLoading = false,
                 ),
@@ -726,16 +814,18 @@ class BooksViewModelTest {
             booksFlow.emit(listOf(book1, book2, modifiedBook))
 
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, book3)),
+                    sagas = SagasUi(),
                     query = "",
                     isLoading = true,
                 ),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, modifiedBook)),
+                    sagas = SagasUi(),
                     query = "",
                     isLoading = false,
                 ),
@@ -757,22 +847,24 @@ class BooksViewModelTest {
                 readingDate = currentLocalDate(),
             )
             booksFlow.emit(listOf(book2, book3, book1))
+            sagasFlow.emit(emptyList())
             coEvery { booksLocalDataSource.updateBooks(any()) } just Runs
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -785,16 +877,18 @@ class BooksViewModelTest {
                 )
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = true,
                     ),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, modifiedReadBook)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -814,22 +908,24 @@ class BooksViewModelTest {
             val modifiedBook = book3.copy(state = BookState.PENDING)
             val modifiedPendingBook = modifiedBook.copy(priority = 0)
             booksFlow.emit(listOf(book2, book3, book1))
+            sagasFlow.emit(emptyList())
             coEvery { booksLocalDataSource.updateBooks(any()) } just Runs
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -842,16 +938,18 @@ class BooksViewModelTest {
                 )
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = true,
                     ),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, modifiedPendingBook)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -871,22 +969,24 @@ class BooksViewModelTest {
             val modifiedBook = book3.copy(state = BookState.PENDING)
             val modifiedPendingBook = modifiedBook.copy(priority = 1)
             booksFlow.emit(listOf(book2, book3, book1))
+            sagasFlow.emit(emptyList())
             coEvery { booksLocalDataSource.updateBooks(any()) } just Runs
 
             viewModel.state.test {
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = false),
+                    LibraryUiState.Empty(query = "", isLoading = false),
                     awaitItem(),
                 )
 
                 viewModel.fetchBooks()
                 assertEquals(
-                    BooksUiState.Empty(query = "", isLoading = true),
+                    LibraryUiState.Empty(query = "", isLoading = true),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -899,16 +999,18 @@ class BooksViewModelTest {
                 )
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = true,
                     ),
                     awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, modifiedPendingBook)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -926,22 +1028,24 @@ class BooksViewModelTest {
         val book3 = Book("3").copy(state = BookState.PENDING, priority = 0)
         val modifiedBook = book3.copy(state = BookState.READING)
         booksFlow.emit(listOf(book2, book3, book1))
+        sagasFlow.emit(emptyList())
         coEvery { booksLocalDataSource.updateBooks(any()) } throws RuntimeException()
 
         viewModel.state.test {
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = false),
+                LibraryUiState.Empty(query = "", isLoading = false),
                 awaitItem(),
             )
 
             viewModel.fetchBooks()
             assertEquals(
-                BooksUiState.Empty(query = "", isLoading = true),
+                LibraryUiState.Empty(query = "", isLoading = true),
                 awaitItem(),
             )
             assertEquals(
-                BooksUiState.Success(
+                LibraryUiState.Success(
                     books = Books(listOf(book1, book2, book3)),
+                    sagas = SagasUi(),
                     query = "",
                     isLoading = false,
                 ),
@@ -949,22 +1053,24 @@ class BooksViewModelTest {
             )
 
             val state = this
-            viewModel.booksError.test {
+            viewModel.libraryError.test {
                 assertEquals(null, awaitItem())
 
                 viewModel.setBook(modifiedBook)
 
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = true,
                     ),
                     state.awaitItem(),
                 )
                 assertEquals(
-                    BooksUiState.Success(
+                    LibraryUiState.Success(
                         books = Books(listOf(book1, book2, book3)),
+                        sagas = SagasUi(),
                         query = "",
                         isLoading = false,
                     ),
@@ -981,5 +1087,175 @@ class BooksViewModelTest {
         }
         verify { booksLocalDataSource.getAllBooks() }
         coVerify { booksLocalDataSource.updateBooks(listOf(modifiedBook)) }
+    }
+
+    @Test
+    fun `GIVEN sagas WHEN fetchBooks THEN return Success state with mapped sagas`() = runTest {
+        val saga1 = Saga("1", "Harry Potter", emptyList())
+        val saga2 = Saga("2", "Lord of the Rings", emptyList())
+        val sagasFlow = MutableSharedFlow<List<Saga>>(replay = Int.MAX_VALUE)
+        sagasFlow.emit(listOf(saga1, saga2))
+        every { sagasLocalDataSource.getAllSagas() } returns sagasFlow
+        booksFlow.emit(emptyList())
+
+        viewModel.state.test {
+            assertEquals(
+                LibraryUiState.Empty(query = "", isLoading = false),
+                awaitItem(),
+            )
+
+            viewModel.fetchBooks()
+
+            assertEquals(
+                LibraryUiState.Empty(query = "", isLoading = true),
+                awaitItem(),
+            )
+            assertEquals(
+                LibraryUiState.Success(
+                    books = Books(emptyList()),
+                    sagas = SagasUi(
+                        listOf(
+                            SagaUi("1", "Harry Potter", "", Books(emptyList())),
+                            SagaUi("2", "Lord of the Rings", "", Books(emptyList())),
+                        ),
+                    ),
+                    query = "",
+                    isLoading = false,
+                ),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `GIVEN sagas and query WHEN searchBooks THEN return Success state with filtered sagas`() =
+        runTest {
+            val saga1 = Saga("1", "Harry Potter", emptyList())
+            val saga2 = Saga("2", "Lord of the Rings", emptyList())
+            val sagasFlow = MutableSharedFlow<List<Saga>>(replay = Int.MAX_VALUE)
+            sagasFlow.emit(listOf(saga1, saga2))
+            every { sagasLocalDataSource.getAllSagas() } returns sagasFlow
+            booksFlow.emit(emptyList())
+
+            viewModel.state.test {
+                assertEquals(
+                    LibraryUiState.Empty(query = "", isLoading = false),
+                    awaitItem(),
+                )
+
+                viewModel.fetchBooks()
+
+                assertEquals(
+                    LibraryUiState.Empty(query = "", isLoading = true),
+                    awaitItem(),
+                )
+                assertEquals(
+                    LibraryUiState.Success(
+                        books = Books(emptyList()),
+                        sagas = SagasUi(
+                            listOf(
+                                SagaUi("1", "Harry Potter", "", Books(emptyList())),
+                                SagaUi("2", "Lord of the Rings", "", Books(emptyList())),
+                            ),
+                        ),
+                        query = "",
+                        isLoading = false,
+                    ),
+                    awaitItem(),
+                )
+
+                viewModel.searchBooks("Harry")
+
+                assertEquals(
+                    LibraryUiState.Success(
+                        books = Books(emptyList()),
+                        sagas = SagasUi(
+                            listOf(
+                                SagaUi("1", "Harry Potter", "", Books(emptyList())),
+                                SagaUi("2", "Lord of the Rings", "", Books(emptyList())),
+                            ),
+                        ),
+                        query = "Harry",
+                        isLoading = false,
+                    ),
+                    awaitItem(),
+                )
+                assertEquals(
+                    LibraryUiState.Success(
+                        books = Books(emptyList()),
+                        sagas = SagasUi(
+                            listOf(
+                                SagaUi("1", "Harry Potter", "", Books(emptyList())),
+                            ),
+                        ),
+                        query = "Harry",
+                        isLoading = false,
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+
+    @Test
+    fun `GIVEN valid name WHEN createSaga THEN saga is created and synced successfully`() =
+        runTest {
+            val sagaName = "Harry Potter"
+            coEvery { sagasLocalDataSource.insertSagas(any()) } just Runs
+
+            viewModel.state.test {
+                assertEquals(
+                    LibraryUiState.Empty(query = "", isLoading = false),
+                    awaitItem(),
+                )
+
+                viewModel.createSaga(sagaName)
+
+                assertEquals(
+                    LibraryUiState.Empty(query = "", isLoading = true),
+                    awaitItem(),
+                )
+                assertEquals(
+                    LibraryUiState.Empty(query = "", isLoading = false),
+                    awaitItem(),
+                )
+            }
+            coVerify { sagasLocalDataSource.insertSagas(match { it.first().name == sagaName }) }
+        }
+
+    @Test
+    fun `GIVEN failure response WHEN createSaga THEN show error`() = runTest {
+        val sagaName = "Harry Potter"
+        coEvery { sagasLocalDataSource.insertSagas(any()) } throws RuntimeException()
+
+        viewModel.state.test {
+            val state = this
+            assertEquals(
+                LibraryUiState.Empty(query = "", isLoading = false),
+                awaitItem(),
+            )
+
+            viewModel.libraryError.test {
+                assertEquals(null, awaitItem())
+
+                viewModel.createSaga(sagaName)
+
+                assertEquals(
+                    LibraryUiState.Empty(query = "", isLoading = true),
+                    state.awaitItem(),
+                )
+                assertEquals(
+                    LibraryUiState.Empty(query = "", isLoading = false),
+                    state.awaitItem(),
+                )
+                assertEquals(
+                    ErrorModel(
+                        Constants.EMPTY_VALUE,
+                        Res.string.error_database,
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+        coVerify { sagasLocalDataSource.insertSagas(any()) }
     }
 }
