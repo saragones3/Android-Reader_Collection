@@ -71,6 +71,7 @@ import aragones.sergio.readercollection.presentation.theme.RoseBud
 import aragones.sergio.readercollection.presentation.theme.headlineSmallEmphasized
 import aragones.sergio.readercollection.presentation.theme.labelMediumEmphasized
 import aragones.sergio.readercollection.presentation.theme.labelSmallEmphasized
+import aragones.sergio.readercollection.presentation.theme.success
 import aragones.sergio.readercollection.presentation.theme.titleMediumEmphasized
 import com.aragones.sergio.util.BookState
 import org.jetbrains.compose.resources.pluralStringResource
@@ -346,8 +347,16 @@ private fun ReadingProgress(booksCount: Int, readBooksCount: Int, modifier: Modi
                 .fillMaxWidth()
                 .height(8.dp)
                 .clip(MaterialTheme.shapes.large),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.secondary,
+            color = if (booksCount == readBooksCount) {
+                MaterialTheme.colorScheme.success
+            } else {
+                RoseBud
+            },
+            trackColor = if (booksCount == readBooksCount && booksCount > 0) {
+                MaterialTheme.colorScheme.success
+            } else {
+                MaterialTheme.colorScheme.secondary
+            },
             strokeCap = StrokeCap.Butt,
             gapSize = 0.dp,
             drawStopIndicator = {},

@@ -502,37 +502,11 @@ private fun SagasSection(
     val hasMore = sagas.sagas.size > visibleSagasLimit
 
     Column(modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(Res.string.title_sagas),
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                color = MaterialTheme.colorScheme.primary,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1,
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Badge(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.secondary,
-            ) {
-                Text(
-                    text = sagas.sagas.size.toString(),
-                    style = MaterialTheme.typography.labelSmallEmphasized,
-                    modifier = Modifier.padding(4.dp),
-                )
-            }
-            Spacer(modifier = Modifier.weight(1f))
-            SecondaryButton(
-                text = stringResource(Res.string.new_saga),
-                onClick = onCreateSagaClick,
-                startPainter = rememberVectorPainter(Icons.Default.Add).withDescription(null),
-            )
-        }
-        if (sagas.sagas.isNotEmpty()) {
+        SagasSectionHeader(
+            sagasCount = sagas.sagas.size,
+            onCreateSagaClick = onCreateSagaClick,
+        )
+        if (sagasToShow.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -573,6 +547,44 @@ private fun SagasSection(
                 ),
             )
         }
+    }
+}
+
+@Composable
+private fun SagasSectionHeader(
+    sagasCount: Int,
+    onCreateSagaClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(Res.string.title_sagas),
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Badge(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.secondary,
+        ) {
+            Text(
+                text = sagasCount.toString(),
+                style = MaterialTheme.typography.labelSmallEmphasized,
+                modifier = Modifier.padding(4.dp),
+            )
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        SecondaryButton(
+            text = stringResource(Res.string.new_saga),
+            onClick = onCreateSagaClick,
+            startPainter = rememberVectorPainter(Icons.Default.Add).withDescription(null),
+        )
     }
 }
 
