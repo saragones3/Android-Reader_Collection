@@ -42,9 +42,11 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +78,7 @@ import aragones.sergio.readercollection.presentation.components.ReadingBookItem
 import aragones.sergio.readercollection.presentation.components.SearchBar
 import aragones.sergio.readercollection.presentation.components.SecondaryButton
 import aragones.sergio.readercollection.presentation.components.SecondaryCustomCard
+import aragones.sergio.readercollection.presentation.components.ShowMoreItems
 import aragones.sergio.readercollection.presentation.components.StateCardData
 import aragones.sergio.readercollection.presentation.components.TopAppBarIcon
 import aragones.sergio.readercollection.presentation.components.VerticalBookItem
@@ -487,6 +490,10 @@ private fun SagasSection(
     onCreateSagaClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var visibleSagasLimit by rememberSaveable { mutableIntStateOf(Constants.BOOKS_TO_SHOW) }
+    val sagasToShow = sagas.sagas.take(visibleSagasLimit)
+    val hasMore = sagas.sagas.size > visibleSagasLimit
+
     Column(modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -532,6 +539,16 @@ private fun SagasSection(
                         onAddBookClick = { onSagaClick(saga.id) },
                         modifier = Modifier.fillParentMaxWidth(0.8f),
                     )
+                }
+                if (hasMore) {
+                    item {
+                        ShowMoreItems(
+                            onClick = {
+                                visibleSagasLimit += Constants.BOOKS_TO_SHOW
+                            },
+                            modifier = Modifier.height(450.dp),
+                        )
+                    }
                 }
             }
         } else {

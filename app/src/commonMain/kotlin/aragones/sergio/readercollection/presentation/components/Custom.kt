@@ -819,7 +819,7 @@ private fun BooksSectionHeader(
 }
 
 @Composable
-private fun ShowMoreItems(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ShowMoreItems(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val text = stringResource(Res.string.show_more)
     Column(
         modifier = modifier
