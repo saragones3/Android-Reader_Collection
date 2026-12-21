@@ -520,15 +520,17 @@ private fun SagasSection(
         }
         if (sagas.sagas.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
-            Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                sagas.sagas.forEach { saga ->
+                items(sagasToShow, key = { it.id }) { saga ->
                     SagaCardItem(
                         saga = saga,
                         onSagaClick = { onSagaClick(saga.id) },
                         onBookClick = onBookClick,
                         onAddBookClick = { onSagaClick(saga.id) },
+                        modifier = Modifier.fillParentMaxWidth(0.8f),
                     )
                 }
             }
@@ -558,7 +560,6 @@ private fun SagaCardItem(
 ) {
     CustomCard(
         modifier = modifier
-            .fillMaxWidth()
             .clickable { onSagaClick() },
     ) {
         Text(
