@@ -22,9 +22,14 @@ internal val Red = Color(0xFFEE0000) // should be 0xFF7A7A7A
 internal val AthensGray = Color(0xFFF7F8F9)
 internal val GunPowder = Color(0xFF3D3D5C)
 internal val Tide = Color(0xFFBDB5AE)
+internal val Shamrock = Color(0xFF4ADE80)
+internal val Jewel = Color(0xFF15803D)
 
 @Composable
 fun ColorScheme.isLight() = this.background.luminance() > 0.5
 
 val ColorScheme.selector: Color
     @Composable get() = if (isLight()) PaleSlate else Boulder
+
+val ColorScheme.success: Color
+    @Composable get() = if (isLight()) Jewel else Shamrock

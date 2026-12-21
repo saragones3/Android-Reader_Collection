@@ -529,6 +529,7 @@ fun CustomCard(
 fun SecondaryCustomCard(
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
@@ -540,6 +541,7 @@ fun SecondaryCustomCard(
         content = {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = verticalArrangement,
                 modifier = contentModifier.padding(16.dp),
                 content = content,
             )
