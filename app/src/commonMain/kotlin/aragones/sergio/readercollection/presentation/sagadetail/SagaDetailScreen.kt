@@ -71,6 +71,7 @@ import aragones.sergio.readercollection.presentation.theme.RoseBud
 import aragones.sergio.readercollection.presentation.theme.headlineSmallEmphasized
 import aragones.sergio.readercollection.presentation.theme.labelMediumEmphasized
 import aragones.sergio.readercollection.presentation.theme.labelSmallEmphasized
+import aragones.sergio.readercollection.presentation.theme.success
 import aragones.sergio.readercollection.presentation.theme.titleMediumEmphasized
 import com.aragones.sergio.util.BookState
 import org.jetbrains.compose.resources.pluralStringResource
@@ -82,7 +83,6 @@ import reader_collection.app.generated.resources.cancel_changes
 import reader_collection.app.generated.resources.delete_saga
 import reader_collection.app.generated.resources.edit_saga
 import reader_collection.app.generated.resources.ic_default_book_cover_blue
-import reader_collection.app.generated.resources.literary_saga_label
 import reader_collection.app.generated.resources.no_books_in_saga_text
 import reader_collection.app.generated.resources.no_books_in_saga_title
 import reader_collection.app.generated.resources.ordinal_fifth
@@ -209,6 +209,7 @@ private fun SagaDetailScreenContent(
             SagaMainInfo(
                 name = saga.name,
                 author = saga.author,
+                category = saga.category,
                 booksCount = saga.books.books.size,
                 readBooksCount = saga.books.books.count { it.state == BookState.READ },
                 isEditing = isEditing,
@@ -260,6 +261,7 @@ private fun SagaDetailScreenContent(
 private fun SagaMainInfo(
     name: String,
     author: String,
+    category: String,
     booksCount: Int,
     readBooksCount: Int,
     isEditing: Boolean,
@@ -268,7 +270,7 @@ private fun SagaMainInfo(
 ) {
     CustomCard(modifier = modifier) {
         Text(
-            text = stringResource(Res.string.literary_saga_label).uppercase(),
+            text = category.uppercase(),
             style = MaterialTheme.typography.labelSmallEmphasized,
             color = RoseBud,
         )
@@ -346,8 +348,16 @@ private fun ReadingProgress(booksCount: Int, readBooksCount: Int, modifier: Modi
                 .fillMaxWidth()
                 .height(8.dp)
                 .clip(MaterialTheme.shapes.large),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.secondary,
+            color = if (booksCount == readBooksCount) {
+                MaterialTheme.colorScheme.success
+            } else {
+                RoseBud
+            },
+            trackColor = if (booksCount == readBooksCount && booksCount > 0) {
+                MaterialTheme.colorScheme.success
+            } else {
+                MaterialTheme.colorScheme.secondary
+            },
             strokeCap = StrokeCap.Butt,
             gapSize = 0.dp,
             drawStopIndicator = {},
@@ -605,6 +615,7 @@ private class SagaDetailScreenPreviewParameterProvider :
     private val seed = SagaUi(
         name = "Harry Potter",
         author = "J.K. Rowling",
+        category = "Fiction",
         books = BooksUi(
             listOf(
                 BookUi(

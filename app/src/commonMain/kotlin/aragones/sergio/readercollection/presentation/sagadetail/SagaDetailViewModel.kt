@@ -186,10 +186,21 @@ class SagaDetailViewModel(
             .mapNotNull { it.authors }
             .flatten()
             .distinct()
+        val categories = books
+            .mapNotNull { it.categories }
+            .flatten()
+            .groupingBy { it.name }
+            .eachCount()
+            .toList()
+            .sortedWith(
+                compareByDescending<Pair<String, Int>> { it.second }.then(compareBy { it.first }),
+            ).take(2)
+            .map { it.first }
         return SagaUi(
             id = id,
             name = name,
             author = authors.joinToString(separator = ", "),
+            category = categories.joinToString(separator = ", "),
             books = BooksUi(books.map { it.toUi() }.sortedBy { it.sagaPosition.cardinal }),
         )
     }

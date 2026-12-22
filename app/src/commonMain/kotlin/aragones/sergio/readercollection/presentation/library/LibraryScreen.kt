@@ -35,6 +35,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -42,13 +43,17 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -76,14 +81,18 @@ import aragones.sergio.readercollection.presentation.components.ReadingBookItem
 import aragones.sergio.readercollection.presentation.components.SearchBar
 import aragones.sergio.readercollection.presentation.components.SecondaryButton
 import aragones.sergio.readercollection.presentation.components.SecondaryCustomCard
+import aragones.sergio.readercollection.presentation.components.ShowMoreItems
 import aragones.sergio.readercollection.presentation.components.StateCardData
 import aragones.sergio.readercollection.presentation.components.TopAppBarIcon
 import aragones.sergio.readercollection.presentation.components.VerticalBookItem
 import aragones.sergio.readercollection.presentation.components.withDescription
 import aragones.sergio.readercollection.presentation.theme.AppUiProvider.getScreenWidth
 import aragones.sergio.readercollection.presentation.theme.ReaderCollectionTheme
+import aragones.sergio.readercollection.presentation.theme.RoseBud
 import aragones.sergio.readercollection.presentation.theme.headlineSmallEmphasized
+import aragones.sergio.readercollection.presentation.theme.labelMediumEmphasized
 import aragones.sergio.readercollection.presentation.theme.labelSmallEmphasized
+import aragones.sergio.readercollection.presentation.theme.success
 import aragones.sergio.readercollection.presentation.theme.titleLargeEmphasized
 import aragones.sergio.readercollection.presentation.theme.titleMediumEmphasized
 import com.aragones.sergio.util.BookState
@@ -107,6 +116,7 @@ import reader_collection.app.generated.resources.new_saga
 import reader_collection.app.generated.resources.not_reading_anything_yet
 import reader_collection.app.generated.resources.pending
 import reader_collection.app.generated.resources.read
+import reader_collection.app.generated.resources.saga_progress_format
 import reader_collection.app.generated.resources.search_in_library
 import reader_collection.app.generated.resources.sort_books
 import reader_collection.app.generated.resources.title_library
@@ -487,49 +497,41 @@ private fun SagasSection(
     onCreateSagaClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var visibleSagasLimit by rememberSaveable { mutableIntStateOf(Constants.BOOKS_TO_SHOW) }
+    val sagasToShow = sagas.sagas.take(visibleSagasLimit)
+    val hasMore = sagas.sagas.size > visibleSagasLimit
+
     Column(modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(Res.string.title_sagas),
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                color = MaterialTheme.colorScheme.primary,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1,
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Badge(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.secondary,
-            ) {
-                Text(
-                    text = sagas.sagas.size.toString(),
-                    style = MaterialTheme.typography.labelSmallEmphasized,
-                    modifier = Modifier.padding(4.dp),
-                )
-            }
-            Spacer(modifier = Modifier.weight(1f))
-            SecondaryButton(
-                text = stringResource(Res.string.new_saga),
-                onClick = onCreateSagaClick,
-                startPainter = rememberVectorPainter(Icons.Default.Add).withDescription(null),
-            )
-        }
-        if (sagas.sagas.isNotEmpty()) {
+        SagasSectionHeader(
+            sagasCount = sagas.sagas.size,
+            onCreateSagaClick = onCreateSagaClick,
+        )
+        if (sagasToShow.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
-            Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                sagas.sagas.forEach { saga ->
+                items(sagasToShow, key = { it.id }) { saga ->
                     SagaCardItem(
                         saga = saga,
                         onSagaClick = { onSagaClick(saga.id) },
                         onBookClick = onBookClick,
                         onAddBookClick = { onSagaClick(saga.id) },
+                        modifier = Modifier
+                            .fillParentMaxWidth(0.8f)
+                            .height(450.dp),
                     )
+                }
+                if (hasMore) {
+                    item {
+                        ShowMoreItems(
+                            onClick = {
+                                visibleSagasLimit += Constants.BOOKS_TO_SHOW
+                            },
+                            modifier = Modifier.height(450.dp),
+                        )
+                    }
                 }
             }
         } else {
@@ -549,6 +551,44 @@ private fun SagasSection(
 }
 
 @Composable
+private fun SagasSectionHeader(
+    sagasCount: Int,
+    onCreateSagaClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(Res.string.title_sagas),
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Badge(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.secondary,
+        ) {
+            Text(
+                text = sagasCount.toString(),
+                style = MaterialTheme.typography.labelSmallEmphasized,
+                modifier = Modifier.padding(4.dp),
+            )
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        SecondaryButton(
+            text = stringResource(Res.string.new_saga),
+            onClick = onCreateSagaClick,
+            startPainter = rememberVectorPainter(Icons.Default.Add).withDescription(null),
+        )
+    }
+}
+
+@Composable
 private fun SagaCardItem(
     saga: SagaUi,
     onSagaClick: () -> Unit,
@@ -558,8 +598,8 @@ private fun SagaCardItem(
 ) {
     CustomCard(
         modifier = modifier
-            .fillMaxWidth()
             .clickable { onSagaClick() },
+        contentModifier = Modifier.fillMaxHeight(),
     ) {
         Text(
             text = saga.name,
@@ -574,6 +614,8 @@ private fun SagaCardItem(
                 text = saga.author,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.tertiary,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
             )
         }
         Spacer(Modifier.height(16.dp))
@@ -581,6 +623,7 @@ private fun SagaCardItem(
             books = saga.books,
             onBookClick = onBookClick,
             onAddBookClick = onAddBookClick,
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -592,6 +635,17 @@ private fun SagaCardContent(
     onAddBookClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val booksCount = books.books.size
+    val readBooksCount = books.books.count {
+        (it.state == BookState.READ) || (!it.isReading() && !it.isPending())
+    }
+    val progress = if (booksCount > 0) {
+        readBooksCount.toFloat() / booksCount.toFloat()
+    } else {
+        0f
+    }
+    val progressPercent = (progress * 100).toInt()
+
     if (books.books.isNotEmpty()) {
         LazyRow(
             modifier = modifier,
@@ -609,6 +663,38 @@ private fun SagaCardContent(
                 )
             }
         }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = stringResource(
+                Res.string.saga_progress_format,
+                readBooksCount,
+                booksCount,
+                progressPercent,
+            ),
+            style = MaterialTheme.typography.labelMediumEmphasized,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(MaterialTheme.shapes.large),
+            color = if (booksCount == readBooksCount) {
+                MaterialTheme.colorScheme.success
+            } else {
+                RoseBud
+            },
+            trackColor = if (booksCount == readBooksCount) {
+                MaterialTheme.colorScheme.success
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            strokeCap = StrokeCap.Butt,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+        )
     } else {
         EmptySagaContent(onAddBookClick, modifier)
     }
@@ -616,7 +702,11 @@ private fun SagaCardContent(
 
 @Composable
 private fun EmptySagaContent(onAddBookClick: () -> Unit, modifier: Modifier = Modifier) {
-    SecondaryCustomCard(modifier = modifier) {
+    SecondaryCustomCard(
+        modifier = modifier.fillMaxWidth(),
+        contentModifier = Modifier.fillMaxHeight(),
+        verticalArrangement = Arrangement.Center,
+    ) {
         Icon(
             painter = rememberVectorPainter(Icons.Default.Book),
             contentDescription = stringResource(Res.string.new_saga),
@@ -728,6 +818,48 @@ private class LibraryScreenPreviewParameterProvider : PreviewParameterProvider<L
                 query = "",
             ),
             LibraryUiState.Success(
+                books = seed,
+                sagas = SagasUi(
+                    sagas = listOf(
+                        SagaUi(
+                            id = "1",
+                            name = "Saga 1",
+                            author = "Author of saga 1",
+                            books = Books(seed.books.map { it.copy(state = BookState.PENDING) }),
+                        ),
+                        SagaUi(
+                            id = "2",
+                            name = "Saga 2",
+                            author = "Author of saga 2",
+                            books = seed,
+                        ),
+                    ),
+                ),
+                isLoading = false,
+                query = "",
+            ),
+            LibraryUiState.Success(
+                books = seed,
+                sagas = SagasUi(
+                    sagas = listOf(
+                        SagaUi(
+                            id = "1",
+                            name = "Saga 1",
+                            author = "Author of saga 1",
+                            books = Books(seed.books.map { it.copy(state = BookState.READ) }),
+                        ),
+                        SagaUi(
+                            id = "2",
+                            name = "Saga 2",
+                            author = "Author of saga 2",
+                            books = seed,
+                        ),
+                    ),
+                ),
+                isLoading = false,
+                query = "",
+            ),
+            LibraryUiState.Success(
                 books = Books(
                     listOf(
                         Book("1").copy(
@@ -743,7 +875,7 @@ private class LibraryScreenPreviewParameterProvider : PreviewParameterProvider<L
                     ),
                 ),
                 sagas = SagasUi(),
-                isLoading = true,
+                isLoading = false,
                 query = "text",
             ),
             LibraryUiState.Success(
@@ -762,7 +894,7 @@ private class LibraryScreenPreviewParameterProvider : PreviewParameterProvider<L
                     ),
                 ),
                 sagas = SagasUi(),
-                isLoading = true,
+                isLoading = false,
                 query = "text",
             ),
             LibraryUiState.Success(
@@ -781,7 +913,7 @@ private class LibraryScreenPreviewParameterProvider : PreviewParameterProvider<L
                     ),
                 ),
                 sagas = SagasUi(),
-                isLoading = true,
+                isLoading = false,
                 query = "text",
             ),
             LibraryUiState.Empty(query = "", isLoading = false),
