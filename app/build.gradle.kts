@@ -26,7 +26,7 @@ val appName = "aragones.sergio.readercollection"
 
 val versionMajor = 3
 val versionMinor = 3
-val versionPatch = 0
+val versionPatch = 1
 val versionBuild = 0 // bump for dogfood builds, public betas, etc.
 
 extensions.configure<ApplicationExtension> {
