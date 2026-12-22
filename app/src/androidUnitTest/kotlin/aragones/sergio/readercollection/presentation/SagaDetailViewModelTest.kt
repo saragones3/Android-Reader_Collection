@@ -13,6 +13,7 @@ import aragones.sergio.readercollection.data.SagasRepositoryImpl
 import aragones.sergio.readercollection.data.local.BooksLocalDataSource
 import aragones.sergio.readercollection.data.local.SagasLocalDataSource
 import aragones.sergio.readercollection.data.remote.SagasRemoteDataSource
+import aragones.sergio.readercollection.data.remote.model.GenreResponse
 import aragones.sergio.readercollection.domain.model.Book
 import aragones.sergio.readercollection.domain.model.ErrorModel
 import aragones.sergio.readercollection.domain.model.Saga
@@ -124,6 +125,10 @@ class SagaDetailViewModelTest {
         sagaFlow.emit(saga)
         val generalBook = Book("").copy(
             authors = listOf("J.K. Rowling"),
+            categories = listOf(
+                GenreResponse("1", "Fiction"),
+                GenreResponse("2", "Fantasy"),
+            ),
             sagaId = testSagaId,
         )
         val book1 = generalBook.copy(
@@ -134,6 +139,11 @@ class SagaDetailViewModelTest {
         val book2 = generalBook.copy(
             id = "2",
             title = "Book 2",
+            categories = generalBook.categories?.let {
+                val list = it.toMutableList()
+                list.add(GenreResponse("3", "Other"))
+                list
+            },
             sagaPosition = 2,
         )
         val book3 = generalBook.copy(
@@ -144,6 +154,12 @@ class SagaDetailViewModelTest {
         val book4 = generalBook.copy(
             id = "4",
             title = "Book 4",
+            categories = generalBook.categories?.let {
+                val list = it.toMutableList()
+                list.add(GenreResponse("3", "Other"))
+                list.add(GenreResponse("4", "Another"))
+                list
+            },
             sagaPosition = 4,
         )
         val book5 = generalBook.copy(
@@ -154,6 +170,12 @@ class SagaDetailViewModelTest {
         val book6 = generalBook.copy(
             id = "6",
             title = "Book 6",
+            categories = generalBook.categories?.let {
+                val list = it.toMutableList()
+                list.add(GenreResponse("3", "Other"))
+                list.add(GenreResponse("5", "Different one"))
+                list
+            },
             sagaPosition = 6,
         )
         val book7 = generalBook.copy(
@@ -164,6 +186,11 @@ class SagaDetailViewModelTest {
         val book8 = generalBook.copy(
             id = "8",
             title = "Book 8",
+            categories = generalBook.categories?.let {
+                val list = it.toMutableList()
+                list.add(GenreResponse("6", "New one"))
+                list
+            },
             sagaPosition = 8,
         )
         val book9 = generalBook.copy(
@@ -197,6 +224,7 @@ class SagaDetailViewModelTest {
                         id = testSagaId,
                         name = "Harry Potter",
                         author = "J.K. Rowling",
+                        category = "Fantasy, Fiction",
                         books = BooksUi(
                             listOf(
                                 BookUi(

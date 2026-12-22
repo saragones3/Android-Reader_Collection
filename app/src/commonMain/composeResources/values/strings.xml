@@ -132,7 +132,6 @@
     <string name="delete_saga">Delete saga</string>
     <string name="delete_saga_name">Deleting \u00AB%1$s\u00BB</string>
     <string name="books_will_not_be_deleted_alert">Books will remain safe in your library with all their notes and data</string>
-    <string name="literary_saga_label">Literary saga</string>
     <string name="edit_name">Edit name</string>
     <string name="saga_name">Saga name</string>
     <plurals name="volumes_assigned">

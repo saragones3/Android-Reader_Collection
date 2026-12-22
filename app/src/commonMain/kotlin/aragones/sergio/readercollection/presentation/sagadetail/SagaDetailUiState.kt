@@ -20,6 +20,7 @@ data class SagaUi(
     val id: String = "",
     val name: String = "",
     val author: String = "",
+    val category: String = "",
     val books: BooksUi = BooksUi(),
 )
 
