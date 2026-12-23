@@ -128,7 +128,6 @@
     <string name="delete_saga">Eliminar saga</string>
     <string name="delete_saga_name">Borrando \u00AB%1$s\u00BB</string>
     <string name="books_will_not_be_deleted_alert">Los libros permanecerán en tu biblioteca general intactos con todas sus notas y lecturas</string>
-    <string name="literary_saga_label">Saga literaria</string>
     <string name="edit_name">Editar nombre</string>
     <string name="saga_name">Nombre de la saga</string>
     <plurals name="volumes_assigned">
